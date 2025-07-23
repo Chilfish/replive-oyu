@@ -26,7 +26,7 @@ const MessageBubble = ({ message, user }: MessageBubbleProps) => {
     if (message.mediaUrl) {
       const link = document.createElement("a");
       link.href = message.mediaUrl;
-      link.download = `${message.type}_${message.id}`;
+      link.download = `${message.type}_${message.createdAt}`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);

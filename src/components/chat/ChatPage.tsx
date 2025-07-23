@@ -43,7 +43,6 @@ const ChatPage = () => {
       // 添加消息
       group.messages.forEach((message, messageIndex) => {
         items.push({
-          id: message.id,
           type: "message",
           data: message,
           groupIndex,
@@ -64,7 +63,6 @@ const ChatPage = () => {
     if (!searchResults.length) return [];
 
     return searchResults.map((message) => ({
-      id: message.id,
       type: "message",
       data: message,
     }));

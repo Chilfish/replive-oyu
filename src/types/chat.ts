@@ -5,7 +5,6 @@ export interface User {
 }
 
 export interface Message {
-  id: string;
   content: string;
   type: "text" | "image" | "video";
   createdAt: string;
