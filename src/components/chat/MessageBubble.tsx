@@ -1,5 +1,6 @@
 /** biome-ignore-all lint/a11y/useMediaCaption: <explanation> */
 import { format } from "date-fns";
+import { Languages } from "lucide-react";
 import { useState } from "react";
 import type { Message, User } from "../../types/chat";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
@@ -12,6 +13,7 @@ interface MessageBubbleProps {
 
 const MessageBubble = ({ message, user }: MessageBubbleProps) => {
   const [isMediaDialogOpen, setIsMediaDialogOpen] = useState(false);
+  const [isTranslationVisible, setIsTranslationVisible] = useState(false);
 
   const formatTime = (date: string) => {
     return format(new Date(date), "HH:mm:ss");
@@ -105,21 +107,50 @@ const MessageBubble = ({ message, user }: MessageBubbleProps) => {
         <AvatarFallback>{user.name[0]}</AvatarFallback>
       </Avatar>
 
-      <div className="flex-1 max-w-[80%] md:max-w-[70%]">
-        <div className="flex items-baseline space-x-4 mb-1">
+      <div className="flex-1 max-w-[90%] md:max-w-[70%]">
+        <div className="flex items-center gap-2">
           <span className="text-sm font-medium text-foreground">
             {user.name}
           </span>
           <span className="text-xs text-muted-foreground/70">
             {formatTime(message.createdAt)}
           </span>
+          {message.type === "text" && message.translation && (
+            <button
+              type="button"
+              onClick={() => setIsTranslationVisible(!isTranslationVisible)}
+              className="text-muted-foreground/70 hover:text-foreground transition-colors"
+              title="翻译"
+            >
+              <Languages className="h-3 w-3" />
+            </button>
+          )}
         </div>
 
         <div className="w-fit bg-card rounded mt-2">
           {message.type === "text" && (
-            <p className="text-sm whitespace-pre-wrap break-words px-3 py-2">
-              {message.content}
-            </p>
+            <div className="px-3 py-2">
+              <p className="text-sm whitespace-pre-wrap break-words">
+                {message.content}
+              </p>
+              <div
+                className={`transition-all duration-300 ease-in-out overflow-hidden ${
+                  isTranslationVisible
+                    ? "max-h-96 mt-2 border-t border-border/20"
+                    : "max-h-0"
+                }`}
+              >
+                <div className="w-full my-2 h-[1px] bg-muted-foreground/20">
+                  {" "}
+                </div>
+                <div className="text-xs text-muted-foreground/70 mb-1">
+                  翻译仅供参考：
+                </div>
+                <p className="text-sm text-muted-foreground whitespace-pre-wrap break-words">
+                  {message.translation}
+                </p>
+              </div>
+            </div>
           )}
 
           {(message.type === "image" || message.type === "video") && (

@@ -9,6 +9,7 @@ export interface Message {
   type: "text" | "image" | "video";
   createdAt: string;
   mediaUrl?: string;
+  translation?: string;
 }
 
 export interface ChatData {

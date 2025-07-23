@@ -15,7 +15,6 @@ export async function fetchChatData(): Promise<ChatData> {
       //   }
       // });
       // data.messages = Array.from(uniquiedMessages.values());
-
       return data;
     });
 }
