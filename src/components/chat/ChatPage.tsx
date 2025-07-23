@@ -1,5 +1,5 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { Calendar, Search } from "lucide-react";
+import { ArrowLeft, Search } from "lucide-react";
 import React, { useCallback, useEffect, useState } from "react";
 import useChatStore from "../../stores/chat-store";
 import { fetchChatData } from "../../utils/mock-data";
@@ -8,7 +8,6 @@ import { Input } from "../ui/input";
 import DateBadge from "./DateBadge";
 import MessageBubble from "./MessageBubble";
 import SearchBar from "./SearchBar";
-import StatsDialog from "./StatsDialog";
 
 const ChatPage = () => {
   const {
@@ -24,7 +23,7 @@ const ChatPage = () => {
   } = useChatStore();
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isStatsOpen, setIsStatsOpen] = useState(false);
+  const [_isStatsOpen, _setIsStatsOpen] = useState(false);
   const [virtualItems, setVirtualItems] = useState<any[]>([]);
 
   // 创建虚拟化项目列表
@@ -106,9 +105,11 @@ const ChatPage = () => {
       setLoading(true);
       try {
         const data = await fetchChatData();
+        console.log("Fetched chat data:", data);
         setChatData(data);
       } catch (err) {
-        setError("加载聊天数据失败");
+        setError(`加载聊天数据失败${err}`);
+        console.error("Error fetching chat data:", err);
       } finally {
         setLoading(false);
       }
@@ -175,19 +176,17 @@ const ChatPage = () => {
   }
 
   return (
-    <div className="flex flex-col h-screen bg-background">
+    <div className="flex flex-col h-screen bg-muted/60 md:mx-56 md:border-l md:border-r md:border-muted/20">
       {/* 顶部工具栏 */}
       <div className="flex items-center justify-between p-4 border-b bg-background/95 backdrop-blur-sm sticky top-0 z-40">
-        <div className="flex items-center space-x-3">
-          <div className="w-8 h-8 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-medium">
-            {chatData.user.name[0]}
-          </div>
-          <div>
-            <h1 className="font-medium text-sm">{chatData.user.name}</h1>
-            <p className="text-xs text-muted-foreground">
-              {searchQuery ? `搜索: ${searchQuery}` : "聊天记录存档"}
-            </p>
-          </div>
+        <div>
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+        </div>
+
+        <div className="">
+          <h1 className="font-bold">{chatData.user.name}</h1>
         </div>
 
         <div className="flex items-center space-x-2">
@@ -198,14 +197,6 @@ const ChatPage = () => {
             className="h-8 w-8 p-0"
           >
             <Search className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setIsStatsOpen(true)}
-            className="h-8 w-8 p-0"
-          >
-            <Calendar className="h-4 w-4" />
           </Button>
         </div>
       </div>
@@ -259,10 +250,10 @@ const ChatPage = () => {
       </div>
 
       {/* 底部输入区域（禁用状态） */}
-      <div className="border-t bg-background/95 backdrop-blur-sm p-4">
+      <div className="border-t bg-background/95 backdrop-blur-sm px-4 py-2">
         <div className="flex items-center space-x-3">
           <Input
-            placeholder="此聊天记录为存档状态，无法发送消息"
+            placeholder="メッセージを入力..."
             disabled
             className="flex-1"
           />
@@ -271,9 +262,6 @@ const ChatPage = () => {
           </Button>
         </div>
       </div>
-
-      {/* 统计对话框 */}
-      <StatsDialog isOpen={isStatsOpen} onClose={() => setIsStatsOpen(false)} />
     </div>
   );
 };

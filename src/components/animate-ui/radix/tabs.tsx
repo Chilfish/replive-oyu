@@ -176,14 +176,14 @@ function TabsContents({
     return () => {
       resizeObserver.disconnect();
     };
-  }, [children]);
+  }, []);
 
   React.useLayoutEffect(() => {
     if (containerRef.current) {
       const initialHeight = containerRef.current.getBoundingClientRect().height;
       setHeight(initialHeight);
     }
-  }, [children]);
+  }, []);
 
   return (
     <motion.div

@@ -1,26 +1,15 @@
 import type { ChatData, Message } from "../types/chat";
 
 const sampleTexts = [
-  "Hello! How are you today?",
-  "I just finished my work for the day",
-  "The weather is really nice outside",
-  "Did you see the news about the new update?",
-  "I'm thinking about going for a walk later",
-  "Thanks for your help with that project",
-  "Have a great weekend!",
-  "I'll be traveling next week",
-  "The meeting went really well",
-  "Looking forward to our next conversation",
-  "Just wanted to check in with you",
-  "Hope you're having a good day",
-  "I found that article you mentioned",
-  "The restaurant was amazing last night",
-  "Can't wait for the holiday season",
-  "Working from home today",
-  "The new coffee shop is really good",
-  "Thanks for the recommendation",
-  "I'll send you the files tomorrow",
-  "Have you tried the new app?",
+  "こんにちは！今日はお元気ですか？ (o^▽^o)",
+  "今日の仕事、やっと終わった～！ (*´▽`*)",
+  "外は本当にいい天気ですね (⌒▽⌒)☆",
+  "新しいアップデートのニュース、見ましたか？ (ﾟﾛﾟ)",
+  "後で散歩に行こうかなって思ってます (´• ω •`)",
+  "プロジェクトを手伝ってくれてありがとう！ (人´∀`)",
+  "良い週末を！ (´ω`)ﾉ",
+  "来週は旅行に行きます (✈️ ω ✈️)",
+  "会議はとてもうまくいきました (b^ω^)",
 ];
 
 const sampleImages = [
@@ -121,8 +110,18 @@ export function generateMockChatData(messageCount: number): ChatData {
 }
 
 export async function fetchChatData(): Promise<ChatData> {
-  // Simulate API call delay
-  await new Promise((resolve) => setTimeout(resolve, 1000));
+  // // Simulate API call delay
+  // await new Promise((resolve) => setTimeout(resolve, 1000));
 
-  return generateMockChatData(200);
+  // return generateMockChatData(200);
+
+  return await fetch("/data.json")
+    .then((r) => r.json())
+    .then((data: ChatData) => {
+      data.messages.sort(
+        (a, b) =>
+          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+      );
+      return data;
+    });
 }

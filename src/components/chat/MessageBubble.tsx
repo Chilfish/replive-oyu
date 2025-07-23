@@ -13,8 +13,8 @@ interface MessageBubbleProps {
 const MessageBubble = ({ message, user }: MessageBubbleProps) => {
   const [isMediaDialogOpen, setIsMediaDialogOpen] = useState(false);
 
-  const formatTime = (timestamp: number) => {
-    return format(new Date(timestamp), "HH:mm:ss");
+  const formatTime = (date: string) => {
+    return format(new Date(date), "HH:mm:ss");
   };
 
   const handleMediaClick = () => {
@@ -106,16 +106,16 @@ const MessageBubble = ({ message, user }: MessageBubbleProps) => {
       </Avatar>
 
       <div className="flex-1 max-w-[80%] md:max-w-[70%]">
-        <div className="flex items-baseline space-x-2 mb-1">
+        <div className="flex items-baseline space-x-4 mb-1">
           <span className="text-sm font-medium text-foreground">
             {user.name}
           </span>
-          <span className="text-xs text-muted-foreground">
-            {formatTime(message.timestamp)}
+          <span className="text-xs text-muted-foreground/70">
+            {formatTime(message.createdAt)}
           </span>
         </div>
 
-        <div className="w-fit bg-muted/80 rounded">
+        <div className="w-fit bg-card rounded mt-2">
           {message.type === "text" && (
             <p className="text-sm whitespace-pre-wrap break-words px-3 py-2">
               {message.content}
@@ -138,7 +138,7 @@ const MessageBubble = ({ message, user }: MessageBubbleProps) => {
 
       {message.mediaUrl && (
         <Dialog open={isMediaDialogOpen} onOpenChange={setIsMediaDialogOpen}>
-          <DialogContent className="max-w-[95vw] p-0 bg-black/90 border-none">
+          <DialogContent className="max-w-[95vw] p-0 bg-transparent border-none">
             <div className="flex items-center justify-center w-full">
               {renderFullscreenMedia()}
             </div>

@@ -8,7 +8,7 @@ export interface Message {
   id: string;
   content: string;
   type: "text" | "image" | "video";
-  timestamp: number;
+  createdAt: string;
   mediaUrl?: string;
 }
 

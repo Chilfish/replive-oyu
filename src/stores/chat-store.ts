@@ -77,7 +77,7 @@ const useChatStore = create<ChatState>((set, get) => ({
     let currentGroup: MessageGroup | null = null;
 
     chatData.messages.forEach((message) => {
-      const messageDate = format(new Date(message.timestamp), "yyyy-MM-dd");
+      const messageDate = format(new Date(message.createdAt), "yyyy-MM-dd");
 
       if (!currentGroup || currentGroup.date !== messageDate) {
         if (currentGroup) {
@@ -108,14 +108,16 @@ const useChatStore = create<ChatState>((set, get) => ({
     let videoCount = 0;
 
     chatData.messages.forEach((message) => {
-      const date = format(new Date(message.timestamp), "yyyy-MM-dd");
+      const date = format(new Date(message.createdAt), "yyyy-MM-dd");
       messagesByDate[date] = (messagesByDate[date] || 0) + 1;
 
       if (message.type === "image") imageCount++;
       if (message.type === "video") videoCount++;
     });
 
-    const timestamps = chatData.messages.map((m) => m.timestamp);
+    const timestamps = chatData.messages.map((m) =>
+      new Date(m.createdAt).getTime(),
+    );
     const firstMessageDate = format(
       new Date(Math.min(...timestamps)),
       "yyyy-MM-dd",

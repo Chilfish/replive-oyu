@@ -25,6 +25,7 @@
     "framer-motion": "^12.23.7",
     "lucide-react": "^0.525.0",
     "motion": "^12.23.7",
+    "protobufjs": "^7.5.3",
     "radix-ui": "^1.4.2",
     "react": "^19.1.0",
     "react-day-picker": "^9.8.0",

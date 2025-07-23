@@ -1,4 +1,5 @@
 import { format } from "date-fns";
+
 import { zhCN } from "date-fns/locale";
 import { Badge } from "../ui/badge";
 
@@ -16,7 +17,7 @@ const DateBadge = ({ date }: DateBadgeProps) => {
     <div className="flex justify-center my-4">
       <Badge
         variant="secondary"
-        className="px-3 py-1 text-xs text-muted-foreground bg-muted/50"
+        className="px-3 py-1 text-xs text-muted-foreground bg-background/80 backdrop-blur-sm"
       >
         {formatDate(date)}
       </Badge>
