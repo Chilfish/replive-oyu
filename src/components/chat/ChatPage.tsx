@@ -178,7 +178,7 @@ const ChatPage = () => {
   return (
     <div className="flex flex-col h-screen bg-muted/60 md:mx-56 md:border-l md:border-r md:border-muted/20">
       {/* 顶部工具栏 */}
-      <header className="flex items-center justify-between p-4 border-b bg-background/95 backdrop-blur-sm sticky top-0 z-40">
+      <header className="flex items-center justify-between px-4 py-2 border-b bg-background sticky top-0 z-40">
         <div>
           <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
             <ArrowLeft className="h-4 w-4" />
@@ -267,7 +267,7 @@ const ChatPage = () => {
       </div>
 
       {/* 底部输入区域（禁用状态） */}
-      <footer className="border-t bg-background/95 backdrop-blur-sm px-4 py-2">
+      <footer className="border-t bg-background px-4 py-2 sticky bottom-0 z-40 ">
         <div className="flex items-center space-x-3">
           <Input
             placeholder="メッセージを入力..."
