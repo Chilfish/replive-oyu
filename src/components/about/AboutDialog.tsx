@@ -1,4 +1,3 @@
-import { ExternalLink } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../ui/dialog";
 
 interface AboutDialogProps {
