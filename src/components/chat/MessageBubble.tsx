@@ -23,18 +23,6 @@ const MessageBubble = ({ message, user }: MessageBubbleProps) => {
     setIsMediaDialogOpen(true);
   };
 
-  const handleMediaLongPress = (e: React.TouchEvent | React.MouseEvent) => {
-    e.preventDefault();
-    if (message.mediaUrl) {
-      const link = document.createElement("a");
-      link.href = message.mediaUrl;
-      link.download = `${message.type}_${message.createdAt}`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
-  };
-
   const renderMediaContent = () => {
     if (!message.mediaUrl) return null;
 
@@ -42,16 +30,6 @@ const MessageBubble = ({ message, user }: MessageBubbleProps) => {
       className:
         "max-h-[160px] rounded-md cursor-pointer transition-opacity hover:opacity-80",
       onClick: handleMediaClick,
-      onContextMenu: handleMediaLongPress,
-      onTouchStart: (e: React.TouchEvent) => {
-        let timer: NodeJS.Timeout;
-        const handleTouchEnd = () => {
-          clearTimeout(timer);
-          document.removeEventListener("touchend", handleTouchEnd);
-        };
-        timer = setTimeout(() => handleMediaLongPress(e), 800);
-        document.addEventListener("touchend", handleTouchEnd);
-      },
     };
 
     if (message.type === "image") {
