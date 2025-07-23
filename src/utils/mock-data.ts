@@ -1,4 +1,4 @@
-import type { ChatData, Message } from "../types/chat";
+import type { ChatData } from "../types/chat";
 
 export async function fetchChatData(): Promise<ChatData> {
   return await fetch("/data.json")

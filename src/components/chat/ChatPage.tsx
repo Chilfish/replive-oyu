@@ -1,8 +1,9 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { ArrowLeft, Search } from "lucide-react";
+import { ArrowLeft, Info, Search, SendIcon } from "lucide-react";
 import React, { useCallback, useEffect, useState } from "react";
 import useChatStore from "../../stores/chat-store";
 import { fetchChatData } from "../../utils/mock-data";
+import AboutDialog from "../about/AboutDialog";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import DateBadge from "./DateBadge";
@@ -23,6 +24,7 @@ const ChatPage = () => {
   } = useChatStore();
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isAboutDialogOpen, setIsAboutDialogOpen] = useState(false);
   const [_isStatsOpen, _setIsStatsOpen] = useState(false);
   const [virtualItems, setVirtualItems] = useState<any[]>([]);
 
@@ -176,7 +178,7 @@ const ChatPage = () => {
   return (
     <div className="flex flex-col h-screen bg-muted/60 md:mx-56 md:border-l md:border-r md:border-muted/20">
       {/* 顶部工具栏 */}
-      <div className="flex items-center justify-between p-4 border-b bg-background/95 backdrop-blur-sm sticky top-0 z-40">
+      <header className="flex items-center justify-between p-4 border-b bg-background/95 backdrop-blur-sm sticky top-0 z-40">
         <div>
           <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
             <ArrowLeft className="h-4 w-4" />
@@ -196,11 +198,28 @@ const ChatPage = () => {
           >
             <Search className="h-4 w-4" />
           </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setIsAboutDialogOpen(true)}
+            className="h-8 w-8 p-0"
+          >
+            <Info className="h-4 w-4" />
+          </Button>
         </div>
-      </div>
+        <SearchBar
+          isOpen={isSearchOpen}
+          onClose={() => setIsSearchOpen(false)}
+        />
+      </header>
 
       {/* 搜索栏 */}
-      <SearchBar isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+
+      {/* About Dialog */}
+      <AboutDialog
+        isOpen={isAboutDialogOpen}
+        onClose={() => setIsAboutDialogOpen(false)}
+      />
 
       {/* 聊天内容区域 */}
       <div
@@ -248,7 +267,7 @@ const ChatPage = () => {
       </div>
 
       {/* 底部输入区域（禁用状态） */}
-      <div className="border-t bg-background/95 backdrop-blur-sm px-4 py-2">
+      <footer className="border-t bg-background/95 backdrop-blur-sm px-4 py-2">
         <div className="flex items-center space-x-3">
           <Input
             placeholder="メッセージを入力..."
@@ -256,10 +275,10 @@ const ChatPage = () => {
             className="flex-1"
           />
           <Button disabled size="sm">
-            发送
+            <SendIcon className="h-4 w-4" />
           </Button>
         </div>
-      </div>
+      </footer>
     </div>
   );
 };
