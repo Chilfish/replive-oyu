@@ -1,9 +1,8 @@
 import "./App.css";
+import ChatPage from "./components/chat/ChatPage";
 
 function App() {
-  return (
-    <main className="mx-auto flex flex-col items-center gap-12">hello</main>
-  );
+  return <ChatPage />;
 }
 
 export default App;
