@@ -75,10 +75,6 @@ function generateMessage(id: string, timestamp: number): Message {
         ...baseMessage,
         content: "[图片]",
         mediaUrl: imageUrl,
-        mediaSize: {
-          width: 400,
-          height: 300,
-        },
       };
     }
 
@@ -89,10 +85,6 @@ function generateMessage(id: string, timestamp: number): Message {
         ...baseMessage,
         content: "[视频]",
         mediaUrl: videoUrl,
-        mediaSize: {
-          width: 640,
-          height: 360,
-        },
       };
     }
 

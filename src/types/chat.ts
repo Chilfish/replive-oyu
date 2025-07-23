@@ -10,10 +10,6 @@ export interface Message {
   type: "text" | "image" | "video";
   timestamp: number;
   mediaUrl?: string;
-  mediaSize?: {
-    width: number;
-    height: number;
-  };
 }
 
 export interface ChatData {

@@ -82,12 +82,22 @@ const ChatPage = () => {
     getScrollElement: () => parentRef.current,
     estimateSize: (index) => {
       const item = currentVirtualItems[index];
-      if (item?.type === "date") return 60;
-      if (item?.data?.type === "image" || item?.data?.type === "video")
-        return 200;
-      return 80;
+      if (item?.type === "date") {
+        return 56; // Corresponds to my-4 (32px) + badge height
+      }
+      if (item?.data?.type === "image" || item?.data?.type === "video") {
+        return 220; // Accounts for media + potential padding/margins
+      }
+      // For text messages, estimate based on content length
+      if (item?.data?.type === "text") {
+        const charCount = item.data.content.length;
+        // Base height (for avatar, name etc) + lines of text.
+        // Assumes ~50 chars per line and ~20px per line height.
+        return 70 + Math.floor(charCount / 50) * 20;
+      }
+      return 80; // Fallback
     },
-    overscan: 10,
+    overscan: 5,
   });
 
   // 初始化数据
@@ -208,6 +218,7 @@ const ChatPage = () => {
         ref={parentRef}
         className="flex-1 overflow-auto"
         style={{
+          contain: "strict", // Optimization for virtualization
           paddingTop: isSearchOpen ? "60px" : "0",
         }}
       >
@@ -223,12 +234,13 @@ const ChatPage = () => {
             return (
               <div
                 key={virtualItem.key}
+                data-index={virtualItem.index}
+                ref={virtualizer.measureElement}
                 style={{
                   position: "absolute",
                   top: 0,
                   left: 0,
                   width: "100%",
-                  height: `${virtualItem.size}px`,
                   transform: `translateY(${virtualItem.start}px)`,
                 }}
               >

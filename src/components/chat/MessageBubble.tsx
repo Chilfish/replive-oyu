@@ -1,8 +1,9 @@
+/** biome-ignore-all lint/a11y/useMediaCaption: <explanation> */
 import { format } from "date-fns";
 import { useState } from "react";
 import type { Message, User } from "../../types/chat";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { Dialog, DialogContent, DialogTrigger } from "../ui/dialog";
+import { Dialog, DialogContent } from "../ui/dialog";
 
 interface MessageBubbleProps {
   message: Message;
@@ -37,7 +38,7 @@ const MessageBubble = ({ message, user }: MessageBubbleProps) => {
 
     const commonProps = {
       className:
-        "max-w-[200px] md:max-w-[300px] rounded-lg cursor-pointer transition-opacity hover:opacity-80",
+        "max-h-[160px] rounded-md cursor-pointer transition-opacity hover:opacity-80",
       onClick: handleMediaClick,
       onContextMenu: handleMediaLongPress,
       onTouchStart: (e: React.TouchEvent) => {
@@ -114,9 +115,9 @@ const MessageBubble = ({ message, user }: MessageBubbleProps) => {
           </span>
         </div>
 
-        <div className="bg-muted/80 rounded-2xl rounded-tl-md px-3 py-2">
+        <div className="w-fit bg-muted/80 rounded">
           {message.type === "text" && (
-            <p className="text-sm whitespace-pre-wrap break-words">
+            <p className="text-sm whitespace-pre-wrap break-words px-3 py-2">
               {message.content}
             </p>
           )}
@@ -137,8 +138,8 @@ const MessageBubble = ({ message, user }: MessageBubbleProps) => {
 
       {message.mediaUrl && (
         <Dialog open={isMediaDialogOpen} onOpenChange={setIsMediaDialogOpen}>
-          <DialogContent className="max-w-[95vw] max-h-[95vh] p-0 bg-black/90 border-none">
-            <div className="flex items-center justify-center w-full h-full min-h-[50vh]">
+          <DialogContent className="max-w-[95vw] p-0 bg-black/90 border-none">
+            <div className="flex items-center justify-center w-full">
               {renderFullscreenMedia()}
             </div>
           </DialogContent>
