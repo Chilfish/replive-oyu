@@ -6,6 +6,23 @@ interface AboutDialogProps {
   onClose: () => void;
 }
 
+const Link = ({
+  href,
+  children,
+}: {
+  href: string;
+  children: React.ReactNode;
+}) => (
+  <a
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline mx-1"
+  >
+    {children}
+  </a>
+);
+
 const AboutDialog = ({ isOpen, onClose }: AboutDialogProps) => {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -17,14 +34,7 @@ const AboutDialog = ({ isOpen, onClose }: AboutDialogProps) => {
           <p>
             本站旨在作为
             <strong>
-              <a
-                href="https://twitter.com/240y_k"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary underline-offset-4 hover:underline mx-1"
-              >
-                西尾夕香
-              </a>
+              <Link href="https://twitter.com/240y_k">西尾夕香</Link>
             </strong>
             的 replive
             存档，希望能让更多人了解她的有趣之处，并为新入会的粉丝提供一个回顾过往内容的平台。
@@ -33,14 +43,7 @@ const AboutDialog = ({ isOpen, onClose }: AboutDialogProps) => {
             <h4 className="font-semibold text-foreground">请支持热水</h4>
             <p>
               本站内容均来自付费平台，如果您喜欢这些内容，请务必下载官方 App
-              <a
-                href="https://replive.jp/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary underline-offset-4 hover:underline mx-1"
-              >
-                replive
-              </a>
+              <Link href="https://replive.jp/">replive</Link>
               并入「喝热水♨️」会以支持热水！
             </p>
             <p className="text-xs text-muted-foreground">
@@ -60,17 +63,17 @@ const AboutDialog = ({ isOpen, onClose }: AboutDialogProps) => {
             We are genius!
           </p>
         </div>
-        <div className="text-center text-xs text-muted-foreground border-t pt-4">
+        <div className="text-center text-xs text-muted-foreground border-t">
           <p>
-            作者:{" "}
-            <a
-              href="https://space.bilibili.com/259486090"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline"
-            >
-              @Chilfish <ExternalLink className="h-3 w-3" />
-            </a>
+            作者:
+            <Link href="https://space.bilibili.com/259486090">@Chilfish</Link>
+            <div className="my-2" />
+            其他作品：
+            <Link href="https://nishio.chilfish.top/zh">西尾文明暦</Link>/
+            <Link href="https://tweet.chilfish.top/@240y_k/">
+              女声优推特存档站
+            </Link>
+            /<Link href="https://oshitabi.chilfish.top/">推し旅 AR 镜头</Link>
           </p>
         </div>
       </DialogContent>
