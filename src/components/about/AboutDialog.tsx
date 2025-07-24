@@ -62,9 +62,9 @@ const AboutDialog = ({ isOpen, onClose }: AboutDialogProps) => {
             We are genius!
           </p>
         </div>
-        <div className="text-center text-xs text-muted-foreground border-t">
+        <div className="text-center text-xs text-muted-foreground">
           <p>
-            作者:
+            by:
             <Link href="https://space.bilibili.com/259486090">@Chilfish</Link>
             <div className="my-2" />
             其他作品：

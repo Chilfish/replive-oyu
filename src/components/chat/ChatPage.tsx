@@ -9,6 +9,7 @@ import { Input } from "../ui/input";
 import DateBadge from "./DateBadge";
 import MessageBubble from "./MessageBubble";
 import SearchBar from "./SearchBar";
+import Watermark from "./Watermark";
 
 const ChatPage = () => {
   const {
@@ -177,6 +178,7 @@ const ChatPage = () => {
 
   return (
     <div className="flex flex-col h-screen bg-muted/60 md:mx-56 md:border-l md:border-r md:border-muted/20">
+      <Watermark text="原内容需付费，希望订阅入会以支持声优" />
       {/* 顶部工具栏 */}
       <header className="flex items-center justify-between px-4 py-2 border-b bg-background sticky top-0 z-40">
         <div>
