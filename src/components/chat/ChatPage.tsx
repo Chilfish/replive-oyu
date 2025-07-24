@@ -181,10 +181,12 @@ const ChatPage = () => {
       <Watermark text="原内容需付费，希望订阅入会以支持声优" />
       {/* 顶部工具栏 */}
       <header className="flex items-center justify-between px-4 py-2 border-b bg-background sticky top-0 z-40">
-        <div>
+        <div className="flex items-center space-x-2">
           <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
             <ArrowLeft className="h-4 w-4" />
           </Button>
+
+          <div className="h-8 w-8 p-0"></div>
         </div>
 
         <div className="">
