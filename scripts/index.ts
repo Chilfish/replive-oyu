@@ -69,7 +69,7 @@ function mapSchemaToMessageData(schema: Schema): MessageData[] {
     .filter((message): message is MessageData => !!message) // 过滤掉 null 值
     .sort((a, b) => {
       // 按照创建时间排序，最新的在前面
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
     });
 }
 

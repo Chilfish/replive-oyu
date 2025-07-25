@@ -35,7 +35,7 @@ const Watermark: React.FC<WatermarkProps> = ({ text }) => {
           font-size: 16px;
           font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
           fill: hsl(var(--foreground));
-          opacity: 0.12;
+          opacity: 0.1;
           font-weight: 600;
         "
       >

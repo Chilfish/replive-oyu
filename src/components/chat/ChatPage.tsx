@@ -1,8 +1,8 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowLeft, Info, Search, SendIcon } from "lucide-react";
 import React, { useCallback, useEffect, useState } from "react";
-import useChatStore from "../../stores/chat-store";
-import { fetchChatData } from "../../utils/mock-data";
+import useChatStore from "@/stores/chat-store";
+import { fetchChatData } from "@/utils/fetch-data";
 import AboutDialog from "../about/AboutDialog";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -186,7 +186,7 @@ const ChatPage = () => {
             <ArrowLeft className="h-4 w-4" />
           </Button>
 
-          <div className="h-8 w-8 p-0"></div>
+          <div className="h-8 w-8 p-0" />
         </div>
 
         <div className="">
