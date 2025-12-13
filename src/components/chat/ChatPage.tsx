@@ -1,284 +1,141 @@
-import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowLeft, Info, Search, SendIcon } from "lucide-react";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import useChatStore from "@/stores/chat-store";
 import { fetchChatData } from "@/utils/fetch-data";
 import AboutDialog from "../about/AboutDialog";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import DateBadge from "./DateBadge";
-import MessageBubble from "./MessageBubble";
+import ChatList from "./ChatList";
 import SearchBar from "./SearchBar";
 import Watermark from "./Watermark";
 
 const ChatPage = () => {
-  const {
-    chatData,
-    messageGroups,
-    searchQuery,
-    searchResults,
-    isLoading,
-    error,
-    setChatData,
-    setLoading,
-    setError,
-  } = useChatStore();
+  const isLoading = useChatStore((s) => s.isLoading);
+  const setChatData = useChatStore((s) => s.setChatData);
+  const setLoading = useChatStore((s) => s.setLoading);
+  const currentUser = useChatStore((s) => s.chatData?.user);
+
+  // 搜索相关状态
+  const isSearchMode = useChatStore((s) => s.searchQuery.length > 0);
+  const clearSearch = useChatStore((s) => s.clearSearch);
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isAboutDialogOpen, setIsAboutDialogOpen] = useState(false);
-  const [_isStatsOpen, _setIsStatsOpen] = useState(false);
-  const [virtualItems, setVirtualItems] = useState<any[]>([]);
-
-  // 创建虚拟化项目列表
-  const createVirtualItems = useCallback(() => {
-    if (!messageGroups.length) return [];
-
-    const items: any[] = [];
-    messageGroups.forEach((group, groupIndex) => {
-      // 添加日期标记
-      items.push({
-        id: `date-${group.date}`,
-        type: "date",
-        data: group.date,
-        groupIndex,
-      });
-
-      // 添加消息
-      group.messages.forEach((message, messageIndex) => {
-        items.push({
-          type: "message",
-          data: message,
-          groupIndex,
-          messageIndex,
-        });
-      });
-    });
-
-    return items;
-  }, [messageGroups]);
-
-  useEffect(() => {
-    setVirtualItems(createVirtualItems());
-  }, [createVirtualItems]);
-
-  // 处理搜索结果的虚拟化
-  const createSearchVirtualItems = useCallback(() => {
-    if (!searchResults.length) return [];
-
-    return searchResults.map((message) => ({
-      type: "message",
-      data: message,
-    }));
-  }, [searchResults]);
-
-  const currentVirtualItems = searchQuery
-    ? createSearchVirtualItems()
-    : virtualItems;
-
-  // 虚拟滚动配置
-  const parentRef = React.useRef<HTMLDivElement>(null);
-  const virtualizer = useVirtualizer({
-    count: currentVirtualItems.length,
-    getScrollElement: () => parentRef.current,
-    estimateSize: (index) => {
-      const item = currentVirtualItems[index];
-      if (item?.type === "date") {
-        return 56; // Corresponds to my-4 (32px) + badge height
-      }
-      if (item?.data?.type === "image" || item?.data?.type === "video") {
-        return 220; // Accounts for media + potential padding/margins
-      }
-      // For text messages, estimate based on content length
-      if (item?.data?.type === "text") {
-        const charCount = item.data.content.length;
-        // Base height (for avatar, name etc) + lines of text.
-        // Assumes ~50 chars per line and ~20px per line height.
-        return 70 + Math.floor(charCount / 50) * 20;
-      }
-      return 80; // Fallback
-    },
-    overscan: 5,
-  });
 
   // 初始化数据
   useEffect(() => {
     const loadData = async () => {
+      if (currentUser) return; // 避免重复加载
+
       setLoading(true);
       try {
         const data = await fetchChatData();
-        console.log("Fetched chat data:", data);
         setChatData(data);
-      } catch (err) {
-        setError(`加载聊天数据失败${err}`);
-        console.error("Error fetching chat data:", err);
+      } catch (e) {
+        console.error("Failed to load data", e);
       } finally {
         setLoading(false);
       }
     };
 
-    if (!chatData) {
-      loadData();
-    }
-  }, [chatData, setChatData, setLoading, setError]);
+    loadData();
+  }, [setChatData, setLoading, currentUser]);
 
-  // 监听Ctrl+F快捷键
+  // 快捷键监听
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "f") {
         e.preventDefault();
         setIsSearchOpen(true);
       }
+      if (e.key === "Escape") {
+        if (isSearchOpen) setIsSearchOpen(false);
+        if (isSearchMode) clearSearch();
+      }
     };
-
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, []);
-
-  const renderVirtualItem = (item: any) => {
-    if (item.type === "date") {
-      return <DateBadge date={item.data} />;
-    }
-
-    if (item.type === "message" && chatData) {
-      return <MessageBubble message={item.data} user={chatData.user} />;
-    }
-
-    return null;
-  };
+  }, [isSearchOpen, isSearchMode, clearSearch]);
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto" />
-          <p className="text-muted-foreground">加载聊天记录中...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="text-center space-y-4">
-          <p className="text-destructive">{error}</p>
-          <Button onClick={() => window.location.reload()}>重新加载</Button>
-        </div>
-      </div>
-    );
-  }
-
-  if (!chatData) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <p className="text-muted-foreground">暂无聊天数据</p>
+      <div className="flex items-center justify-center h-screen bg-muted/60">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col h-screen bg-muted/60 md:mx-56 md:border-l md:border-r md:border-muted/20">
+    <div className="flex flex-col h-screen bg-muted/60 md:mx-56 md:border-l md:border-r md:border-muted/20 relative">
       <Watermark text="原内容需付费，希望订阅入会以支持声优" />
-      {/* 顶部工具栏 */}
-      <header className="flex items-center justify-between px-4 py-2 border-b bg-background sticky top-0 z-40">
-        <div className="flex items-center space-x-2">
-          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+
+      {/* Header Area */}
+      <header className="flex items-center justify-between px-4 py-3 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="icon" className="h-8 w-8">
             <ArrowLeft className="h-4 w-4" />
           </Button>
-
-          <div className="h-8 w-8 p-0" />
         </div>
 
-        <div className="">
-          <h1 className="font-bold">{chatData.user.name}</h1>
-        </div>
+        <h1 className="font-bold text-sm md:text-base truncate max-w-[200px]">
+          {currentUser?.name}
+        </h1>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center gap-1">
           <Button
             variant="ghost"
-            size="sm"
-            onClick={() => setIsSearchOpen(true)}
-            className="h-8 w-8 p-0"
+            size="icon"
+            onClick={() => {
+              // 切换搜索栏显隐
+              setIsSearchOpen((prev) => !prev);
+              // 如果关闭搜索栏，顺便清空搜索状态
+              if (isSearchOpen) clearSearch();
+            }}
+            className={`h-8 w-8 ${isSearchOpen || isSearchMode ? "text-primary bg-primary/10" : ""}`}
           >
             <Search className="h-4 w-4" />
           </Button>
           <Button
             variant="ghost"
-            size="sm"
+            size="icon"
             onClick={() => setIsAboutDialogOpen(true)}
-            className="h-8 w-8 p-0"
+            className="h-8 w-8"
           >
             <Info className="h-4 w-4" />
           </Button>
         </div>
-        <SearchBar
-          isOpen={isSearchOpen}
-          onClose={() => setIsSearchOpen(false)}
-        />
       </header>
 
-      {/* 搜索栏 */}
+      {/* Search Bar Overlay */}
+      <div
+        className={`transition-all duration-300 ease-in-out overflow-hidden ${isSearchOpen ? "max-h-16 opacity-100" : "max-h-0 opacity-0"}`}
+      >
+        <SearchBar
+          isOpen={isSearchOpen}
+          onClose={() => {
+            setIsSearchOpen(false);
+            clearSearch();
+          }}
+        />
+      </div>
 
-      {/* About Dialog */}
       <AboutDialog
         isOpen={isAboutDialogOpen}
         onClose={() => setIsAboutDialogOpen(false)}
       />
 
-      {/* 聊天内容区域 */}
-      <div
-        ref={parentRef}
-        className="flex-1 overflow-auto"
-        style={{
-          contain: "strict", // Optimization for virtualization
-          paddingTop: isSearchOpen ? "60px" : "0",
-        }}
-      >
-        <div
-          style={{
-            height: `${virtualizer.getTotalSize()}px`,
-            width: "100%",
-            position: "relative",
-          }}
-        >
-          {virtualizer.getVirtualItems().map((virtualItem) => {
-            const item = currentVirtualItems[virtualItem.index];
-            return (
-              <div
-                key={virtualItem.key}
-                data-index={virtualItem.index}
-                ref={virtualizer.measureElement}
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  width: "100%",
-                  transform: `translateY(${virtualItem.start}px)`,
-                }}
-              >
-                <div className="px-4">{renderVirtualItem(item)}</div>
-              </div>
-            );
-          })}
-        </div>
+      {/* 核心列表区域 */}
+      <ChatList />
 
-        {/* 空状态 */}
-        {currentVirtualItems.length === 0 && searchQuery && (
-          <div className="flex items-center justify-center h-32">
-            <p className="text-muted-foreground">未找到相关消息</p>
-          </div>
-        )}
-      </div>
-
-      {/* 底部输入区域（禁用状态） */}
-      <footer className="border-t bg-background px-4 py-2 sticky bottom-0 z-40 ">
-        <div className="flex items-center space-x-3">
+      {/* Footer Input Area */}
+      <footer className="border-t bg-background px-4 py-3 sticky bottom-0 z-50 safe-area-bottom">
+        <div className="flex items-center gap-2">
           <Input
             placeholder="メッセージを入力..."
             disabled
-            className="flex-1"
+            className="flex-1 bg-muted/50"
           />
-          <Button disabled size="sm">
+          <Button disabled size="icon" className="shrink-0">
             <SendIcon className="h-4 w-4" />
           </Button>
         </div>

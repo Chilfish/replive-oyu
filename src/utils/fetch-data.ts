@@ -13,6 +13,10 @@ export async function fetchChatData(): Promise<ChatData> {
     .get<ChatData>("https://p.chilfish.top/replive/data.json")
     .then((response) => {
       const data = response.data;
+
+      data.messages.forEach((message) => {
+        message.id = message.createdAt;
+      });
       return data;
     });
   // .then((data: ChatData) => {

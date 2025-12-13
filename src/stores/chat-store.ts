@@ -4,7 +4,7 @@ import type { ChatData, ChatStats, Message, MessageGroup } from "../types/chat";
 
 interface ChatState {
   chatData: ChatData | null;
-  messageGroups: MessageGroup[];
+  messageGroups: MessageGroup[]; // 全量分组数据
   searchQuery: string;
   searchResults: Message[];
   selectedDate: Date | null;
@@ -35,6 +35,11 @@ const useChatStore = create<ChatState>((set, get) => ({
   stats: null,
 
   setChatData: (data) => {
+    data.messages.sort(
+      (a, b) =>
+        new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+    );
+
     set({ chatData: data });
     get().groupMessagesByDate();
     get().generateStats();
@@ -118,14 +123,13 @@ const useChatStore = create<ChatState>((set, get) => ({
     const timestamps = chatData.messages.map((m) =>
       new Date(m.createdAt).getTime(),
     );
-    const firstMessageDate = format(
-      new Date(Math.min(...timestamps)),
-      "yyyy-MM-dd",
-    );
-    const lastMessageDate = format(
-      new Date(Math.max(...timestamps)),
-      "yyyy-MM-dd",
-    );
+    // 处理空数据情况的防御
+    const firstMessageDate = timestamps.length
+      ? format(new Date(Math.min(...timestamps)), "yyyy-MM-dd")
+      : "";
+    const lastMessageDate = timestamps.length
+      ? format(new Date(Math.max(...timestamps)), "yyyy-MM-dd")
+      : "";
 
     const stats: ChatStats = {
       totalMessages: chatData.messages.length,
