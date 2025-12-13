@@ -51,8 +51,8 @@ function mapSchemaToMessageData(schema: Schema): MessageData[] {
         mediaUrl = message.field8;
       }
 
-      const username = message.field4?.field2 ?? "unknown_user";
-      if (username !== "240y_k") {
+      const fanName = message.field4?.field21 ?? null;
+      if (!fanName) {
         return null;
       }
 

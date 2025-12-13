@@ -7,13 +7,7 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": [
-      "**",
-      "!components/ui/**",
-      "!**/out/**",
-      "!**/dist/**",
-      "!**/.output/**"
-    ]
+    "includes": ["**", "!components/ui", "!**/out", "!**/dist", "!**/.output"]
   },
   "formatter": {
     "enabled": true,
@@ -60,6 +54,11 @@
     "formatter": {
       "quoteStyle": "double",
       "semicolons": "always"
+    }
+  },
+  "css": {
+    "formatter": {
+      "enabled": false
     }
   }
 }
