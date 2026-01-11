@@ -59,7 +59,7 @@ function mapSchemaToMessageData(schema: Schema): MessageData[] {
       // 3. 构建并返回 MessageData 对象
       // 使用可选链 (?.) 和空值合并运算符 (??) 来处理可能不存在的字段
       return {
-        id: message.field1 ?? "unknown_id",
+        // id: message.field1 ?? "unknown_id",
         content: message.field6 ?? "",
         type: messageType,
         createdAt: new Date(+message.field100.field1 * 1000).toISOString(),

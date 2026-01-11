@@ -1,4 +1,12 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogPanel,
+  DialogPopup,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface AboutDialogProps {
   isOpen: boolean;
@@ -25,11 +33,11 @@ const Link = ({
 const AboutDialog = ({ isOpen, onClose }: AboutDialogProps) => {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-[90vw] md:max-w-md rounded-lg">
+      <DialogPopup>
         <DialogHeader>
-          <DialogTitle className="text-center text-xl">关于本站</DialogTitle>
+          <DialogTitle>关于本站</DialogTitle>
         </DialogHeader>
-        <div className="space-y-4 text-sm text-foreground/80 py-4">
+        <DialogPanel className="space-y-4">
           <p>
             本站旨在作为
             <strong>
@@ -58,24 +66,25 @@ const AboutDialog = ({ isOpen, onClose }: AboutDialogProps) => {
               初翻后进行人工校对，如有错漏，敬请谅解。
             </p>
           </div>
-          <p className="text-center font-mono text-lg pt-4 text-foreground/90">
+          <p className="text-center font-mono text-lg pt-2 text-foreground/90">
             We are genius!
           </p>
-        </div>
-        <div className="text-center text-xs text-muted-foreground">
+        </DialogPanel>
+        <DialogFooter className="text-xs sm:flex-col items-center">
           <p>
             by:
             <Link href="https://space.bilibili.com/259486090">@Chilfish</Link>
-            <div className="my-2" />
+          </p>
+          <div>
             其他作品：
             <Link href="https://nishio.chilfish.top/zh">西尾文明暦</Link>/
             <Link href="https://tweet.chilfish.top/@240y_k/">
               女声优推特存档站
             </Link>
             /<Link href="https://oshitabi.chilfish.top/">推し旅 AR 镜头</Link>
-          </p>
-        </div>
-      </DialogContent>
+          </div>
+        </DialogFooter>
+      </DialogPopup>
     </Dialog>
   );
 };

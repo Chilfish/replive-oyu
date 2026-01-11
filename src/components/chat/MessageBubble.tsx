@@ -1,4 +1,4 @@
-/** biome-ignore-all lint/a11y/useMediaCaption: <explanation> */
+/** biome-ignore-all lint/a11y/useMediaCaption: 233 */
 import { format } from "date-fns";
 import { Languages } from "lucide-react";
 import { useState } from "react";
@@ -59,7 +59,7 @@ const MessageBubble = ({ message, user }: MessageBubbleProps) => {
         <img
           src={message.mediaUrl}
           alt="聊天图片"
-          className="max-w-full max-h-full object-contain"
+          className="max-w-full max-h-full object-contain rounded-sm"
         />
       );
     }
@@ -80,7 +80,7 @@ const MessageBubble = ({ message, user }: MessageBubbleProps) => {
 
   return (
     <div className="flex items-start space-x-3 mb-4">
-      <Avatar className="w-8 h-8 md:w-10 md:h-10 flex-shrink-0">
+      <Avatar className="w-8 h-8 md:w-10 md:h-10 shrink-0">
         <AvatarImage src={user.avatar} alt={user.name} />
         <AvatarFallback>{user.name[0]}</AvatarFallback>
       </Avatar>
@@ -108,7 +108,7 @@ const MessageBubble = ({ message, user }: MessageBubbleProps) => {
         <div className="w-fit bg-card rounded mt-2">
           {message.type === "text" && (
             <div className="px-3 py-2">
-              <p className="text-sm whitespace-pre-wrap break-words">
+              <p className="text-sm whitespace-pre-wrap wrap-break-words">
                 {message.content}
               </p>
               <div
@@ -147,7 +147,7 @@ const MessageBubble = ({ message, user }: MessageBubbleProps) => {
 
       {message.mediaUrl && (
         <Dialog open={isMediaDialogOpen} onOpenChange={setIsMediaDialogOpen}>
-          <DialogContent className="max-w-[95vw] p-0 bg-transparent border-none">
+          <DialogContent className="p-0 bg-transparent border-none">
             <div className="flex items-center justify-center w-full">
               {renderFullscreenMedia()}
             </div>

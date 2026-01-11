@@ -49,7 +49,7 @@ export interface field4_typefield16_type {
 }
 
 export interface MessageData {
-  id: string;
+  // id: string;
   content: string;
   type: "text" | "image" | "video";
   createdAt: string;
