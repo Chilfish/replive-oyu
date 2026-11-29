@@ -1,0 +1,552 @@
+// Replive api.replive.com 逆向得到的协议定义
+// 说明：字段编号来自抓包重放实测，是权威的；字段名是推断的。
+// 整个 API 走 Connect 协议（GET ?encoding=proto&base64=1&message= / POST application/proto）。
+//
+// 用法示例（protobufjs）：
+//   const root = await protobuf.load("docs/proto/replive.proto");
+//   const T = root.lookupType("user.v1.ChatMessage");
+
+syntax = "proto3";
+
+package user.v1;
+
+// ---------------------------------------------------------------- 公共结构
+
+message Timestamp {
+  int64 seconds = 1;
+  int32 nanos = 2;
+}
+
+// 社区用户 / 粉丝用户（消息里的 #4、关注列表、搜索结果的元素）
+message User {
+  string id = 1;
+  string username = 2;
+  string display_name = 3;
+  string avatar_url = 4;
+  bool field_5 = 5;
+  bool field_7 = 7;
+  string bio = 12;
+  string background_url = 13;
+  int64 field_14 = 14;
+  string icon = 15;          // 主页 emoji / 短签名
+  Timestamp created_at = 16;
+  int64 follower_count = 17;
+  string field_18 = 18;      // 背景大图
+  int64 field_19 = 19;
+  bool field_20 = 20;
+  string fan_name = 21;
+  string oshi_id = 22;       // 所属艺人 ID
+  int64 field_23 = 23;
+  int64 field_24 = 24;
+}
+
+// GetUserProfile / GetOshiProfile 内嵌的新版资料结构（字段号与 User 不同）
+message UserProfile {
+  string id = 1;
+  string username = 2;
+  string display_name = 3;
+  string avatar_url = 4;
+  string bio = 5;
+  bool field_6 = 6;
+  int64 follower_count = 7;
+  bool field_12 = 12;
+  bool field_15 = 15;
+  string background_url = 20;
+  bool field_22 = 22;
+  string icon = 25;
+  Timestamp created_at = 27;
+  int64 field_28 = 28;
+  string field_29 = 29;      // 背景大图
+  string profile_url = 30;
+  string oshi_url = 32;
+  string oshi_id = 33;
+  bool field_34 = 34;
+}
+
+// 艺人（oshi）主页
+message Oshi {
+  string id = 1;
+  string name = 2;
+  bool field_3 = 3;
+  string avatar_url = 4;
+  User user = 5;
+  bool field_6 = 6;
+  string profile_url = 8;
+  bool field_9 = 9;
+  int64 field_10 = 10;
+  bool field_11 = 11;
+  string oshi_url = 12;
+  bool field_14 = 14;
+  Timestamp created_at = 100;
+  Timestamp updated_at = 101;
+}
+
+// 付费/粉丝聊天房间
+message ChatRoom {
+  string owner_user_id = 1;
+  string room_id = 2;
+  User owner = 3;
+  bool field_5 = 5;
+  int64 fan_count = 6;       // 粉丝/会员数（不是消息数）
+  bool field_7 = 7;
+  bool field_8 = 8;
+  Timestamp created_at = 100;
+  Timestamp last_message_at = 101;
+  Timestamp last_checked_at = 102;
+}
+
+message ChatMessage {
+  string sender_user_id = 1;
+  string room_id = 2;
+  string message_id = 3;
+  User sender = 4;
+  int64 type = 5;            // 1=文本 2=图片 3=视频
+  string text = 6;
+  string image_url = 7;
+  string video_url = 8;
+  string video_thumbnail_url = 9;
+  Timestamp created_at = 100;
+}
+
+// 直播视频（ListUserVideosV2 / ListOshiVideos）
+message Video {
+  string id = 1;
+  string user_id = 2;
+  string field_3 = 3;
+  string mp4_url = 4;        // playlist.f9.mp4
+  string poster_url = 5;     // snapshotByTimeOffset/*.jpg
+  string gif_url = 6;        // animatedGraphics/*.gif
+  string subtitle_url = 7;   // subtitles.vtt
+  int64 field_8 = 8;
+  int64 field_9 = 9;
+  int64 field_10 = 10;
+  int64 field_11 = 11;
+  int64 field_12 = 12;
+  int64 duration_ms = 16;
+  Timestamp published_at = 20;
+  string share_url = 21;
+  Timestamp created_at = 100;
+  Timestamp updated_at = 101;
+}
+
+// 応援カード / ファンレター（ListUserVideosV2 的 #2）
+message FanCard {
+  string id = 1;
+  User user = 2;
+  int64 coin_amount = 4;
+  string message = 6;
+  int64 field_8 = 8;
+  Timestamp created_at = 100;
+  Timestamp updated_at = 101;
+}
+
+message Date {
+  int32 year = 1;
+  int32 month = 2;
+  int32 day = 3;
+}
+
+// 日历日程
+message Schedule {
+  string oshi_id = 1;
+  string schedule_id = 2;
+  int64 type = 3;            // 1=其他 2=? 3=?
+  string title = 4;
+  string platform = 5;       // Youtube / 等
+  string note = 7;
+  string cover_url = 8;
+  int64 field_30 = 30;
+  Timestamp start_at = 31;
+  Timestamp end_at = 32;
+  int64 field_90 = 90;
+  User creator = 91;         // 发布者用户（观察值）
+  int64 field_92 = 92;
+  User field_93 = 93;
+  int64 field_94 = 94;
+  Timestamp created_at = 100;
+  Timestamp updated_at = 101;
+}
+
+// ---------------------------------------------------------------- 请求 / 响应
+
+message Empty {}
+
+// --- ChatService ---
+
+message ListChatRoomsRequest {
+  int64 limit = 1;
+}
+message ListChatRoomsResponse {
+  repeated ChatRoom rooms = 1;
+}
+
+message GetChatRoomRequest {
+  string user_id = 1;
+  string room_id = 2;
+}
+message GetChatRoomResponse {
+  ChatRoom room = 1;
+  string field_2 = 2;
+  message Member {
+    string user_id = 1;
+    string member_id = 2;
+    string room_id = 3;
+    User user = 4;
+    bool field_5 = 5;
+    bool field_7 = 7;
+    Timestamp joined_at = 100;
+    Timestamp checked_at = 101;
+  }
+  Member member = 3;
+}
+
+// cursor 分页：2=游标消息 ID（不含），5=1 从新到旧 / 0 从旧到新
+message ListChatMessagesRequest {
+  int64 limit = 1;
+  string cursor_message_id = 2;
+  int64 direction = 5;
+}
+message ListChatMessagesResponse {
+  repeated ChatMessage messages = 1;
+  int32 has_more = 2;
+  string next_cursor = 3;
+}
+
+// 按房间拉消息（存在，但需要房间权限；403 时未拿到成功样本）
+message ListChatMessagesOfChatRoomRequest {
+  string room_id = 1;
+  int64 limit = 2;
+}
+
+message ListPrimeChatRoomsRequest {
+  int64 limit = 1;
+}
+// 注意：付费房间结构不同于普通 ChatRoom
+message PrimeChatRoom {
+  string oshi_id = 1;
+  string member_user_id = 2;   // 自己
+  User oshi_user = 3;
+  User member_user = 4;
+  int64 plan_type = 5;
+  string cover_url = 8;
+}
+message ListPrimeChatRoomsResponse {
+  repeated PrimeChatRoom rooms = 1;
+}
+
+message ListPrimeChatMessagesRequest {
+  int64 limit = 1;
+  string cursor_message_id = 2;
+  int64 direction = 4;
+}
+message ListPrimeChatMessagesResponse {
+  repeated ChatMessage messages = 1;
+  int32 has_more = 2;
+  string next_cursor = 3;
+}
+
+message UpdateChatRoomNotificationRequest {
+  string user_id = 1;
+  string room_id = 2;
+  bool enabled = 3;
+}
+
+message UpdateChatRoomLastCheckTimeRequest {
+  string user_id = 1;
+  string room_id = 2;
+}
+
+// --- UserService ---
+
+message SignupAsGuestRequest {
+  string country = 1;        // "JP"
+  string language = 2;       // "en"
+  string fcm_token = 4;
+}
+message SignupAsGuestResponse {
+  string user_id = 1;
+  string guest_token = 2;    // x-replive-guest-token
+}
+
+message UserAuthBySNSRequest {
+  int64 provider = 1;        // google = 5
+  string id_token = 5;       // Google OIDC id_token
+}
+message UserAuthBySNSResponse {
+  User user = 3;
+  string access_token = 4;   // Bearer JWT，1h
+  string refresh_token = 5;  // "<uid>.<sid>.<hmac>"，可重复使用
+  Timestamp field_6 = 6;
+}
+
+// POST /user.v1.UserService/RefreshAccessToken
+// 不需要 Authorization；refresh token 可重复使用，不轮换
+message RefreshAccessTokenRequest {
+  string refresh_token = 1;
+}
+message RefreshAccessTokenResponse {
+  string access_token = 1;   // 新的 Bearer JWT，1h
+  Timestamp issued_at = 2;
+}
+
+message GetUserRequest {
+  string user_id = 1;        // 可为 "me"
+}
+
+message GetUserProfileRequest {
+  string user_id = 1;        // 可为 "me"
+}
+message GetUserProfileResponse {
+  UserProfile profile = 1;
+}
+
+message GetUserPrivateResponse {
+  message PrivateProfile {
+    string id = 1;
+    string username = 2;
+    string display_name = 3;
+    string avatar_url = 4;
+    message Social {
+      string handle = 1;
+      int64 type = 2;
+      string url = 3;
+    }
+    Social social = 7;
+    message Birthday { int32 year = 1; int32 month = 2; int32 day = 3; }
+    Birthday birthday = 8;
+    bool field_12 = 12;
+    int64 field_13 = 13;
+    bool field_14 = 14;
+    int64 field_15 = 15;
+    message Country { string code = 1; string name = 2; }
+    Country country = 17;
+    Country language = 18;
+    int64 field_20 = 20;
+    int64 field_21 = 21;
+    bool field_32 = 32;
+    string header_url = 44;
+    string lives_url = 46;
+    string cardbox_url = 47;
+    string users_url = 48;
+  }
+  PrivateProfile profile = 1;
+}
+
+message GetOshiProfileRequest {
+  string oshi_id = 1;
+}
+message GetOshiProfileResponse {
+  Oshi oshi = 1;
+}
+
+message SearchUsersRequest {
+  string query = 1;
+  int64 limit = 2;           // 必填，漏传 400
+}
+message SearchUsersResponse {
+  repeated User users = 1;
+  string next_page_token = 2;
+}
+
+message ListFollowedUsersRequest {
+  string user_id = 1;
+  int64 limit = 3;
+}
+message ListFollowedUsersResponse {
+  repeated User users = 1;
+  string next_page_token = 2;
+}
+
+message ListFollowingsRequest {
+  string user_id = 1;        // "me"
+  int64 limit = 3;
+  int64 type = 5;            // 2 = oshi?
+}
+message ListFollowingsResponse {
+  repeated Oshi oshis = 1;
+  message Field2 { int64 field_1 = 1; }
+  Field2 field_2 = 2;
+  string field_3 = 3;
+}
+
+message ListMyOshisRequest {
+  int64 limit = 1;
+}
+message ListMyOshisResponse {
+  repeated Oshi oshis = 1;
+  int64 field_3 = 3;
+}
+
+message ListRecommendedOshisRequest {
+  int64 limit = 2;
+  int64 field_4 = 4;
+  int64 field_5 = 5;
+  int64 field_6 = 6;
+}
+message ListRecommendedOshisResponse {
+  repeated Oshi oshis = 1;
+  string next_page_token = 2; // Go gob page token
+}
+
+message ListUserReportReasonsResponse {
+  message Reason { string code = 1; string label = 2; }
+  repeated Reason reasons = 1;
+}
+
+// --- LiveService ---
+
+message ListUserVideosRequest {
+  string user_id = 1;
+  int64 limit = 2;
+  string page_token = 3;
+}
+message ListUserVideosResponse {
+  repeated Video videos = 1;
+  repeated FanCard fan_cards = 2;
+  repeated FanCard field_3 = 3;
+  string next_page_token = 4; // Go gob page token
+}
+
+message ListOshiVideosRequest {
+  string oshi_id = 1;
+  int64 limit = 2;
+}
+
+message ListRepliedVideosRequest {
+  string user_id = 1;
+  int64 limit = 2;
+}
+
+message GetCardBoxInfoRequest {
+  string user_id = 1;
+}
+message GetCardBoxInfoResponse {
+  message CardBoxConfig {
+    string user_id = 1;
+    int64 field_4 = 4;
+    int64 min_coin = 6;
+    int64 max_coin = 7;
+    int64 field_11 = 11;
+  }
+  CardBoxConfig config = 7;
+}
+
+// --- CalendarService ---
+
+message ListSchedulesRequest {
+  string oshi_id = 1;
+  Date from = 2;
+  Date to = 3;
+  int64 limit = 4;
+  int64 field_7 = 7;
+}
+message ListSchedulesResponse {
+  repeated Schedule schedules = 1;
+  Oshi oshi = 3;
+}
+
+message ListJoinedSchedulesRequest {
+  int64 limit = 1;
+  Date from = 3;
+  Date to = 4;
+}
+message ListJoinedSchedulesResponse {
+  repeated Schedule schedules = 1;
+  Oshi oshi = 3;
+}
+
+message GetOshiCalendarRequest {
+  string oshi_id = 1;
+}
+message GetOshiCalendarResponse {
+  Oshi oshi = 1;
+  bool field_4 = 4;
+  int64 field_5 = 5;
+  bool field_6 = 6;
+  string calendar_url = 10;
+  bool field_11 = 11;
+  Timestamp created_at = 100;
+  Timestamp updated_at = 101;
+}
+
+message HasCalendarScheduleChangeUpdatesResponse {
+  bool has_updates = 1;
+}
+
+// --- CommonService ---
+
+message GetFeatureAvailabilityResponse {
+  bool field_1 = 1;
+  bool field_2 = 2;
+  bool field_4 = 4;
+  bool field_5 = 5;
+  bool field_6 = 6;
+  bool field_7 = 7;
+}
+
+// --- PaymentService ---
+
+message GetCoinRateResponse {
+  message Rate {
+    string currency = 1;
+    int64 coin_per_unit = 2;
+    string symbol = 4;
+  }
+  Rate rate = 1;
+}
+message GetCoinBalanceResponse {
+  string balance = 1;
+}
+
+// ---------------------------------------------------------------- services
+
+service ChatService {
+  rpc ListChatRooms(ListChatRoomsRequest) returns (ListChatRoomsResponse);
+  rpc GetChatRoom(GetChatRoomRequest) returns (GetChatRoomResponse);
+  rpc ListChatMessagesOfJoinedChatRooms(ListChatMessagesRequest) returns (ListChatMessagesResponse);
+  rpc ListChatMessages(ListChatMessagesOfChatRoomRequest) returns (ListChatMessagesResponse);
+  rpc ListPrimeChatRooms(ListPrimeChatRoomsRequest) returns (ListPrimeChatRoomsResponse);
+  rpc ListPrimeChatMessagesOfJoinedChatRooms(ListPrimeChatMessagesRequest) returns (ListPrimeChatMessagesResponse);
+  rpc UpdateChatRoomNotification(UpdateChatRoomNotificationRequest) returns (Empty);
+  rpc UpdateChatRoomLastCheckTime(UpdateChatRoomLastCheckTimeRequest) returns (Empty);
+}
+
+service UserService {
+  rpc SignupAsGuest(SignupAsGuestRequest) returns (SignupAsGuestResponse);
+  rpc UserAuthBySNS(UserAuthBySNSRequest) returns (UserAuthBySNSResponse);
+  rpc RefreshAccessToken(RefreshAccessTokenRequest) returns (RefreshAccessTokenResponse);
+  rpc GetUser(GetUserRequest) returns (User);
+  rpc GetUserProfile(GetUserProfileRequest) returns (GetUserProfileResponse);
+  rpc GetUserPrivate(Empty) returns (GetUserPrivateResponse);
+  rpc GetOshiProfile(GetOshiProfileRequest) returns (GetOshiProfileResponse);
+  rpc SearchUsers(SearchUsersRequest) returns (SearchUsersResponse);
+  rpc ListFollowedUsers(ListFollowedUsersRequest) returns (ListFollowedUsersResponse);
+  rpc ListFollowings(ListFollowingsRequest) returns (ListFollowingsResponse);
+  rpc ListMyOshis(ListMyOshisRequest) returns (ListMyOshisResponse);
+  rpc ListRecommendedOshis(ListRecommendedOshisRequest) returns (ListRecommendedOshisResponse);
+  rpc ListUserReportReasons(Empty) returns (ListUserReportReasonsResponse);
+}
+
+service LiveService {
+  rpc ListUserVideosV2(ListUserVideosRequest) returns (ListUserVideosResponse);
+  rpc ListOshiVideos(ListOshiVideosRequest) returns (ListUserVideosResponse);
+  rpc ListRepliedVideos(ListRepliedVideosRequest) returns (Empty);
+  rpc GetCardBoxInfo(GetCardBoxInfoRequest) returns (GetCardBoxInfoResponse);
+}
+
+service CalendarService {
+  rpc ListSchedules(ListSchedulesRequest) returns (ListSchedulesResponse);
+  rpc ListJoinedSchedules(ListJoinedSchedulesRequest) returns (ListJoinedSchedulesResponse);
+  rpc GetOshiCalendar(GetOshiCalendarRequest) returns (GetOshiCalendarResponse);
+  rpc GetMyCalendar(Empty) returns (ListSchedulesResponse);
+  rpc HasCalendarScheduleChangeUpdates(Empty) returns (HasCalendarScheduleChangeUpdatesResponse);
+}
+
+service CommonService {
+  rpc GetFeatureAvailability(Empty) returns (GetFeatureAvailabilityResponse);
+}
+
+service PaymentService {
+  rpc GetCoinRate(Empty) returns (GetCoinRateResponse);
+  rpc GetCoinBalance(Empty) returns (GetCoinBalanceResponse);
+}

@@ -1,0 +1,1714 @@
+{
+  "generatedAt": "2026-11-29T09:40:49.065Z",
+  "captureDir": "C:/Users/Chilfish/Desktop/tmp/replive.com",
+  "totalCaptures": 180,
+  "host": {
+    "host": "api.replive.com",
+    "userAgent": "v4.8.2 sdk_gphone64_x86_64 Android 16",
+    "authorization": "eyJhbGciOiJIUzI1NiIsImtpZCI6IjIwMjQwMzE2IiwidHlwIjoiSldUIn0.eyJhdWQiOiJyZXBsaXZlLWRldiIsImV4cCI6MTc5NTk0NzE4MywiaWF0IjoxNzk1OTQzNTgzLCJpc3MiOiJodHRwczovL2FwaS1zYTlnejVlc2tpNjguZGV2LnJlcGxpdmUuY29tIiwicmxfYWx0IjoiZW4iLCJybF9pZHAiOiJnb29nbGUiLCJybF9yY2MiOiJKUCIsInJsX3NpZCI6IlBGS1FQVjdHN05FTlZMSVJRTEdOV1FCTUE0IiwicmxfdWlkIjoiM2M2ZjAxNWMtYTIyMS00OWEyLTg4YWEtYjlkMDM0NjBjNjQxIiwic3ViIjoiM2M2ZjAxNWMtYTIyMS00OWEyLTg4YWEtYjlkMDM0NjBjNjQxIn0.GLrY45TC7qU3KPrZ7r0ZGYuKtXlFKYZslUY2_3FUxXc",
+    "guestToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjI1MzQwMjMwMDc5OSwiaWF0IjoxNzk1OTQzNTU2LCJpc3MiOiJyZXBsaXZlLmpwIiwicmxfYWx0IjoiZW4iLCJybF9yY2MiOiJKUCIsInJsX3VpZCI6ImQ4Yjk3YzA5LTk4MTctNDIwZC1hNmE5LWViMjQ4YTc5YzhlYiJ9.Qwk71XArvkAcG14tDRcMvauwrom8uFqhvNdThGLnhhw",
+    "contentType": "application/proto",
+    "contentLength": "78",
+    "accept": "application/json"
+  },
+  "endpoints": [
+    {
+      "key": "GET /user.v1.ChatService/ListChatMessagesOfJoinedChatRooms",
+      "method": "GET",
+      "path": "/user.v1.ChatService/ListChatMessagesOfJoinedChatRooms",
+      "count": 45,
+      "statuses": {
+        "200": 45
+      },
+      "requestSchema": [
+        "1:int,5:int",
+        "1:int,2:string,5:int",
+        "1:int,2:string"
+      ],
+      "responseSchemas": [
+        "1:string",
+        "3:string"
+      ],
+      "samples": [
+        {
+          "idx": "253",
+          "requestWire": "#1 (varint) = 100\n#5 (varint) = 1",
+          "responseWire": "#1 (fixed) = \"\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012$d155d9fe-6de3-4fcc-b2af-17eee11e65e4\\u001a$2c78564a-dd99-4ecb-99a4-b862576cb847\\\"�\\u0004\\n$8…\"\n!! incomplete: stopped at byte 5/79564",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "261",
+          "requestWire": "#1 (varint) = 100\n#2 (fixed) = \"99d19ef0-4f84-4ddb-a98b-2b940aa4cd88\"\n#5 (varint) = 1",
+          "responseWire": "#1 (fixed) = \"\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012$d155d9fe-6de3-4fcc-b2af-17eee11e65e4\\u001a$af54b63f-5500-478d-bd62-df847a2f4586\\\"�\\u0004\\n$8…\"\n!! incomplete: stopped at byte 5/81163",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "264",
+          "requestWire": "#1 (varint) = 100\n#2 (fixed) = \"dfc13605-6273-46bb-bf78-2b8ca6170200\"\n#5 (varint) = 1",
+          "responseWire": "#1 (fixed) = \"\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012$d155d9fe-6de3-4fcc-b2af-17eee11e65e4\\u001a$75f61588-6374-4c51-b5d6-69ee683684bb\\\"�\\u0004\\n$8…\"\n!! incomplete: stopped at byte 5/80631",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "266",
+          "requestWire": "#1 (varint) = 100\n#2 (fixed) = \"cdae2660-b1a8-4cda-91e4-ce4129f82db0\"\n#5 (varint) = 1",
+          "responseWire": "#1 (fixed) = \"\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012$d155d9fe-6de3-4fcc-b2af-17eee11e65e4\\u001a$01d13a25-3e9f-43b0-a099-1a8fe06f2637\\\"�\\u0004\\n$8…\"\n!! incomplete: stopped at byte 5/80240",
+          "responseSignature": "1:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.CalendarService/ListSchedules",
+      "method": "GET",
+      "path": "/user.v1.CalendarService/ListSchedules",
+      "count": 29,
+      "statuses": {
+        "200": 29
+      },
+      "requestSchema": [
+        "1:string,2:msg{1:int,2:int,3:int},3:msg{1:int,2:int,3:int},4:int",
+        "1:string,2:msg{1:int,2:int,3:int},3:msg{1:int,2:int,3:int},4:int,7:int"
+      ],
+      "responseSchemas": [
+        "1:string",
+        "3:string"
+      ],
+      "samples": [
+        {
+          "idx": "320",
+          "requestWire": "#1 (fixed) = \"eb450d76-8dbb-48dc-8529-2d6b3708e5bc\"\n#2 (message, 7B)\n  #1 (varint) = 2026\n  #2 (varint) = 10\n  #3 (varint) = 26\n#3 (message, 7B)\n  #1 (varint) = 2026\n  #2 (varint) = 12\n  #3 (varint) = 6\n#4 (varint) = 2000",
+          "responseWire": "#1 (fixed) = \"\\n$eb450d76-8dbb-48dc-8529-2d6b3708e5bc\\u0012/3f266995-55a1-4136-b1ff-486db1eee38c_2026-10-27\\u0018\\u0003\\\"\\f週ヴァン*\\u0007YoutubeB9https://app-st…\"\n!! incomplete: stopped at byte 5/31388",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "321",
+          "requestWire": "#1 (fixed) = \"01ca6725-6465-4838-ae6b-b9b64256f046\"\n#2 (message, 7B)\n  #1 (varint) = 2026\n  #2 (varint) = 10\n  #3 (varint) = 26\n#3 (message, 7B)\n  #1 (varint) = 2026\n  #2 (varint) = 12\n  #3 (varint) = 6\n#4 (varint) = 2000",
+          "responseWire": "#3 (fixed) = \"\\n$01ca6725-6465-4838-ae6b-b9b64256f046\\u0012\\f直田姫奈\\u0018\\u0001\\\"9https://app-static.replive.com/2025/02/02/P91ILrX5pP.jpeg*�\\u0002\\n$c6159882-0…\"\n!! incomplete: stopped at byte 5/578",
+          "responseSignature": "3:string"
+        },
+        {
+          "idx": "324",
+          "requestWire": "#1 (fixed) = \"01ca6725-6465-4838-ae6b-b9b64256f046\"\n#2 (message, 7B)\n  #1 (varint) = 2026\n  #2 (varint) = 11\n  #3 (varint) = 30\n#3 (message, 7B)\n  #1 (varint) = 2027\n  #2 (varint) = 1\n  #3 (varint) = 3\n#4 (varint) = 2000",
+          "responseWire": "#3 (fixed) = \"\\n$01ca6725-6465-4838-ae6b-b9b64256f046\\u0012\\f直田姫奈\\u0018\\u0001\\\"9https://app-static.replive.com/2025/02/02/P91ILrX5pP.jpeg*�\\u0002\\n$c6159882-0…\"\n!! incomplete: stopped at byte 5/578",
+          "responseSignature": "3:string"
+        },
+        {
+          "idx": "325",
+          "requestWire": "#1 (fixed) = \"eb450d76-8dbb-48dc-8529-2d6b3708e5bc\"\n#2 (message, 7B)\n  #1 (varint) = 2026\n  #2 (varint) = 11\n  #3 (varint) = 30\n#3 (message, 7B)\n  #1 (varint) = 2027\n  #2 (varint) = 1\n  #3 (varint) = 3\n#4 (varint) = 2000",
+          "responseWire": "#1 (fixed) = \"\\n$eb450d76-8dbb-48dc-8529-2d6b3708e5bc\\u0012/3f266995-55a1-4136-b1ff-486db1eee38c_2026-12-01\\u0018\\u0003\\\"\\f週ヴァン*\\u0007YoutubeB9https://app-st…\"\n!! incomplete: stopped at byte 5/21268",
+          "responseSignature": "1:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.ChatService/ListChatRooms",
+      "method": "GET",
+      "path": "/user.v1.ChatService/ListChatRooms",
+      "count": 13,
+      "statuses": {
+        "200": 13
+      },
+      "requestSchema": [
+        "1:int"
+      ],
+      "responseSchemas": [
+        "1:string"
+      ],
+      "samples": [
+        {
+          "idx": "250",
+          "requestWire": "#1 (varint) = 20",
+          "responseWire": "#1 (fixed) = \"\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012$d155d9fe-6de3-4fcc-b2af-17eee11e65e4\\u001a�\\u0004\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012\\u00062…\"\n!! incomplete: stopped at byte 5/757",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "265",
+          "requestWire": "#1 (varint) = 20",
+          "responseWire": "#1 (fixed) = \"\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012$d155d9fe-6de3-4fcc-b2af-17eee11e65e4\\u001a�\\u0004\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012\\u00062…\"\n!! incomplete: stopped at byte 5/757",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "313",
+          "requestWire": "#1 (varint) = 20",
+          "responseWire": "#1 (fixed) = \"\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012$d155d9fe-6de3-4fcc-b2af-17eee11e65e4\\u001a�\\u0004\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012\\u00062…\"\n!! incomplete: stopped at byte 5/757",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "316",
+          "requestWire": "#1 (varint) = 20",
+          "responseWire": "#1 (fixed) = \"\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012$d155d9fe-6de3-4fcc-b2af-17eee11e65e4\\u001a�\\u0004\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012\\u00062…\"\n!! incomplete: stopped at byte 5/757",
+          "responseSignature": "1:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.LiveService/CheckStreamingLive",
+      "method": "GET",
+      "path": "/user.v1.LiveService/CheckStreamingLive",
+      "count": 7,
+      "statuses": {
+        "200": 6,
+        "401": 1
+      },
+      "requestSchema": [],
+      "responseSchemas": [
+        ""
+      ],
+      "samples": [
+        {
+          "idx": "226",
+          "requestWire": null,
+          "responseWire": null,
+          "responseSignature": null
+        },
+        {
+          "idx": "228",
+          "requestWire": null,
+          "responseWire": null,
+          "responseSignature": null
+        },
+        {
+          "idx": "240",
+          "requestWire": null,
+          "responseWire": null,
+          "responseSignature": null
+        },
+        {
+          "idx": "245",
+          "requestWire": null,
+          "responseWire": null,
+          "responseSignature": null
+        }
+      ],
+      "errorResponses": [
+        {
+          "idx": "192",
+          "body": "{\"code\":\"unauthenticated\",\"message\":\"Unauthorized (requestID=`b69661f2-5386-42f2-89df-a38ae94e907c`)\"}"
+        }
+      ]
+    },
+    {
+      "key": "GET /user.v1.CalendarService/ListJoinedSchedules",
+      "method": "GET",
+      "path": "/user.v1.CalendarService/ListJoinedSchedules",
+      "count": 7,
+      "statuses": {
+        "200": 7
+      },
+      "requestSchema": [
+        "1:int,3:msg{1:int,2:int,3:int},4:msg{1:int,2:int,3:int}"
+      ],
+      "responseSchemas": [
+        "1:string"
+      ],
+      "samples": [
+        {
+          "idx": "319",
+          "requestWire": "#1 (varint) = 2000\n#3 (message, 7B)\n  #1 (varint) = 2026\n  #2 (varint) = 10\n  #3 (varint) = 26\n#4 (message, 7B)\n  #1 (varint) = 2026\n  #2 (varint) = 12\n  #3 (varint) = 6",
+          "responseWire": "#1 (fixed) = \"\\n$eb450d76-8dbb-48dc-8529-2d6b3708e5bc\\u0012$7877cad7-7a33-4f03-9341-4476152ba421\\u0018\\u0001\\\"\\u0012バンドリTVLIVE�\\u0001\\u0006\\b����\\u0006�\\u0002\\u0006\\b����\\u0006�\\u0005\\u0001�\\u0005�\\u0004\\n$844…\"\n!! incomplete: stopped at byte 5/2417",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "323",
+          "requestWire": "#1 (varint) = 2000\n#3 (message, 7B)\n  #1 (varint) = 2026\n  #2 (varint) = 11\n  #3 (varint) = 30\n#4 (message, 7B)\n  #1 (varint) = 2027\n  #2 (varint) = 1\n  #3 (varint) = 3",
+          "responseWire": "#1 (fixed) = \"\\n$eb450d76-8dbb-48dc-8529-2d6b3708e5bc\\u0012$7877cad7-7a33-4f03-9341-4476152ba421\\u0018\\u0001\\\"\\u0012バンドリTVLIVE�\\u0001\\u0006\\b����\\u0006�\\u0002\\u0006\\b����\\u0006�\\u0005\\u0001�\\u0005�\\u0004\\n$844…\"\n!! incomplete: stopped at byte 5/2417",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "326",
+          "requestWire": "#1 (varint) = 2000\n#3 (message, 7B)\n  #1 (varint) = 2026\n  #2 (varint) = 9\n  #3 (varint) = 28\n#4 (message, 7B)\n  #1 (varint) = 2026\n  #2 (varint) = 11\n  #3 (varint) = 1",
+          "responseWire": "#1 (fixed) = \"\\n$eb450d76-8dbb-48dc-8529-2d6b3708e5bc\\u0012$7877cad7-7a33-4f03-9341-4476152ba421\\u0018\\u0001\\\"\\u0012バンドリTVLIVE�\\u0001\\u0006\\b����\\u0006�\\u0002\\u0006\\b����\\u0006�\\u0005\\u0001�\\u0005�\\u0004\\n$844…\"\n!! incomplete: stopped at byte 5/2417",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "329",
+          "requestWire": "#1 (varint) = 2000\n#3 (message, 7B)\n  #1 (varint) = 2026\n  #2 (varint) = 12\n  #3 (varint) = 28\n#4 (message, 7B)\n  #1 (varint) = 2027\n  #2 (varint) = 1\n  #3 (varint) = 31",
+          "responseWire": "#1 (fixed) = \"\\n$eb450d76-8dbb-48dc-8529-2d6b3708e5bc\\u0012$7877cad7-7a33-4f03-9341-4476152ba421\\u0018\\u0001\\\"\\u0012バンドリTVLIVE�\\u0001\\u0006\\b����\\u0006�\\u0002\\u0006\\b����\\u0006�\\u0005\\u0001�\\u0005�\\u0004\\n$844…\"\n!! incomplete: stopped at byte 5/2417",
+          "responseSignature": "1:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.UserService/GetUserProfile",
+      "method": "GET",
+      "path": "/user.v1.UserService/GetUserProfile",
+      "count": 7,
+      "statuses": {
+        "200": 7
+      },
+      "requestSchema": [
+        "1:string"
+      ],
+      "responseSchemas": [
+        "1:string"
+      ],
+      "samples": [
+        {
+          "idx": "336",
+          "requestWire": "#1 (fixed) = \"844f3a16-4b17-4d6f-93cf-0244c1bacb6a\"",
+          "responseWire": "#1 (fixed) = \"\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012\\u0006240y_k\\u001a\\f西尾夕香\\\"9https://app-static.replive.com/2025/04/10/UoFQrxHNrT.jpeg*�\\u0001声優 にしお…\"\n!! incomplete: stopped at byte 5/730",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "354",
+          "requestWire": "#1 (fixed) = \"844f3a16-4b17-4d6f-93cf-0244c1bacb6a\"",
+          "responseWire": "#1 (fixed) = \"\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012\\u0006240y_k\\u001a\\f西尾夕香\\\"9https://app-static.replive.com/2025/04/10/UoFQrxHNrT.jpeg*�\\u0001声優 にしお…\"\n!! incomplete: stopped at byte 5/730",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "356",
+          "requestWire": "#1 (fixed) = \"844f3a16-4b17-4d6f-93cf-0244c1bacb6a\"",
+          "responseWire": "#1 (fixed) = \"\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012\\u0006240y_k\\u001a\\f西尾夕香\\\"9https://app-static.replive.com/2025/04/10/UoFQrxHNrT.jpeg*�\\u0001声優 にしお…\"\n!! incomplete: stopped at byte 5/730",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "361",
+          "requestWire": "#1 (fixed) = \"844f3a16-4b17-4d6f-93cf-0244c1bacb6a\"",
+          "responseWire": "#1 (fixed) = \"\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012\\u0006240y_k\\u001a\\f西尾夕香\\\"9https://app-static.replive.com/2025/04/10/UoFQrxHNrT.jpeg*�\\u0001声優 にしお…\"\n!! incomplete: stopped at byte 5/730",
+          "responseSignature": "1:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.UserService/ListRecommendedOshis",
+      "method": "GET",
+      "path": "/user.v1.UserService/ListRecommendedOshis",
+      "count": 5,
+      "statuses": {
+        "200": 5
+      },
+      "requestSchema": [
+        "2:int,6:int",
+        "2:int,6:int,5:int",
+        "2:int,4:int,5:int",
+        "2:int"
+      ],
+      "responseSchemas": [
+        "1:string"
+      ],
+      "samples": [
+        {
+          "idx": "210",
+          "requestWire": "#2 (varint) = 20\n#6 (varint) = 1",
+          "responseWire": "#1 (fixed) = \"\\n$a737ebcc-c04e-4d7e-b6d8-f6d6b1d019f6\\u0012\\u000f涼本あきほ\\u0018\\u0001\\\"9https://app-static.replive.com/2026/05/04/RaG502h9wj.jpeg*�\\u0003\\n$481074e0-…\"\n!! incomplete: stopped at byte 5/14005",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "229",
+          "requestWire": "#2 (varint) = 20\n#6 (varint) = 1\n#5 (varint) = 2",
+          "responseWire": "#1 (fixed) = \"\\n$a737ebcc-c04e-4d7e-b6d8-f6d6b1d019f6\\u0012\\u000f涼本あきほ\\u0018\\u0001\\\"9https://app-static.replive.com/2026/05/04/RaG502h9wj.jpeg*�\\u0003\\n$481074e0-…\"\n!! incomplete: stopped at byte 5/13794",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "246",
+          "requestWire": "#2 (varint) = 20\n#4 (varint) = 1\n#5 (varint) = 2",
+          "responseWire": null,
+          "responseSignature": null
+        },
+        {
+          "idx": "247",
+          "requestWire": "#2 (varint) = 20\n#6 (varint) = 1\n#5 (varint) = 2",
+          "responseWire": "#1 (fixed) = \"\\n$f182245d-5a02-4736-bac6-ddca19f6fe3e\\u0012\\u000f天麻ゆうき\\u0018\\u0001\\\"9https://app-static.replive.com/2024/11/07/4ea58XAgkD.jpeg*�\\u0002\\n$73a6836a-…\"\n!! incomplete: stopped at byte 5/13610",
+          "responseSignature": "1:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.CalendarService/GetOshiCalendar",
+      "method": "GET",
+      "path": "/user.v1.CalendarService/GetOshiCalendar",
+      "count": 5,
+      "statuses": {
+        "200": 5
+      },
+      "requestSchema": [
+        "1:string"
+      ],
+      "responseSchemas": [
+        "1:string"
+      ],
+      "samples": [
+        {
+          "idx": "341",
+          "requestWire": "#1 (fixed) = \"eb450d76-8dbb-48dc-8529-2d6b3708e5bc\"",
+          "responseWire": "#1 (fixed) = \"\\n$eb450d76-8dbb-48dc-8529-2d6b3708e5bc\\u0012�\\u0005\\n$eb450d76-8dbb-48dc-8529-2d6b3708e5bc\\u0012\\f西尾夕香\\u0018\\u0001\\\"9https://app-static.replive.com/…\"\n!! incomplete: stopped at byte 5/1003",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "343",
+          "requestWire": "#1 (fixed) = \"eb450d76-8dbb-48dc-8529-2d6b3708e5bc\"",
+          "responseWire": "#1 (fixed) = \"\\n$eb450d76-8dbb-48dc-8529-2d6b3708e5bc\\u0012�\\u0005\\n$eb450d76-8dbb-48dc-8529-2d6b3708e5bc\\u0012\\f西尾夕香\\u0018\\u0001\\\"9https://app-static.replive.com/…\"\n!! incomplete: stopped at byte 5/1003",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "375",
+          "requestWire": "#1 (fixed) = \"01ca6725-6465-4838-ae6b-b9b64256f046\"",
+          "responseWire": "#1 (fixed) = \"\\n$01ca6725-6465-4838-ae6b-b9b64256f046\\u0012�\\u0004\\n$01ca6725-6465-4838-ae6b-b9b64256f046\\u0012\\f直田姫奈\\u0018\\u0001\\\"9https://app-static.replive.com/…\"\n!! incomplete: stopped at byte 5/760",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "387",
+          "requestWire": "#1 (fixed) = \"680608e7-9270-4b95-8a4c-05481888513d\"",
+          "responseWire": "#1 (fixed) = \"\\n$680608e7-9270-4b95-8a4c-05481888513d\\u0012�\\u0004\\n$680608e7-9270-4b95-8a4c-05481888513d\\u0012\\f高尾奏音\\u0018\\u0001\\\"9https://app-static.replive.com/…\"\n!! incomplete: stopped at byte 5/850",
+          "responseSignature": "1:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "POST /user.v1.UserService/PingOnline",
+      "method": "POST",
+      "path": "/user.v1.UserService/PingOnline",
+      "count": 4,
+      "statuses": {
+        "200": 3,
+        "401": 1
+      },
+      "requestSchema": [
+        "2:string,4:string"
+      ],
+      "responseSchemas": [
+        "",
+        "6:int,7:int"
+      ],
+      "samples": [
+        {
+          "idx": "227",
+          "requestWire": null,
+          "responseWire": null,
+          "responseSignature": null
+        },
+        {
+          "idx": "244",
+          "requestWire": null,
+          "responseWire": "#6 (varint) = 1\n#7 (varint) = 1",
+          "responseSignature": "6:int,7:int"
+        },
+        {
+          "idx": "521",
+          "requestWire": "#2 (fixed) = \"2c78564a-dd99-4ecb-99a4-b862576cb847\"\n#4 (fixed) = \"80f0ed9a-20e7-4955-8d4d-e23f93845379\"",
+          "responseWire": null,
+          "responseSignature": null
+        }
+      ],
+      "errorResponses": [
+        {
+          "idx": "188",
+          "body": "{\"code\":\"unauthenticated\",\"message\":\"Unauthorized (requestID=`2bbcc074-0b2b-458a-a450-2f42fb0a015c`)\"}"
+        }
+      ]
+    },
+    {
+      "key": "GET /user.v1.CommonService/GetFeatureAvailability",
+      "method": "GET",
+      "path": "/user.v1.CommonService/GetFeatureAvailability",
+      "count": 4,
+      "statuses": {
+        "200": 4
+      },
+      "requestSchema": [],
+      "responseSchemas": [
+        "1:int,2:int,4:int,5:int,6:int,7:int"
+      ],
+      "samples": [
+        {
+          "idx": "190",
+          "requestWire": null,
+          "responseWire": "#1 (varint) = 1\n#2 (varint) = 1\n#4 (varint) = 1\n#5 (varint) = 1\n#6 (varint) = 1\n#7 (varint) = 1",
+          "responseSignature": "1:int,2:int,4:int,5:int,6:int,7:int"
+        },
+        {
+          "idx": "191",
+          "requestWire": null,
+          "responseWire": "#1 (varint) = 1\n#2 (varint) = 1\n#4 (varint) = 1\n#5 (varint) = 1\n#6 (varint) = 1\n#7 (varint) = 1",
+          "responseSignature": "1:int,2:int,4:int,5:int,6:int,7:int"
+        },
+        {
+          "idx": "224",
+          "requestWire": null,
+          "responseWire": "#1 (varint) = 1\n#2 (varint) = 1\n#4 (varint) = 1\n#5 (varint) = 1\n#6 (varint) = 1\n#7 (varint) = 1",
+          "responseSignature": "1:int,2:int,4:int,5:int,6:int,7:int"
+        },
+        {
+          "idx": "239",
+          "requestWire": null,
+          "responseWire": "#1 (varint) = 1\n#2 (varint) = 1\n#4 (varint) = 1\n#5 (varint) = 1\n#6 (varint) = 1\n#7 (varint) = 1",
+          "responseSignature": "1:int,2:int,4:int,5:int,6:int,7:int"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.LiveService/ListUserVideosV2",
+      "method": "GET",
+      "path": "/user.v1.LiveService/ListUserVideosV2",
+      "count": 4,
+      "statuses": {
+        "200": 4
+      },
+      "requestSchema": [
+        "1:string,2:int",
+        "1:string,2:int,3:string"
+      ],
+      "responseSchemas": [
+        "1:string"
+      ],
+      "samples": [
+        {
+          "idx": "352",
+          "requestWire": "#1 (fixed) = \"844f3a16-4b17-4d6f-93cf-0244c1bacb6a\"\n#2 (varint) = 20",
+          "responseWire": null,
+          "responseSignature": null
+        },
+        {
+          "idx": "380",
+          "requestWire": "#1 (fixed) = \"c6159882-059f-4ea7-8aa2-f12a59cb402d\"\n#2 (varint) = 20",
+          "responseWire": null,
+          "responseSignature": null
+        },
+        {
+          "idx": "394",
+          "requestWire": "#1 (fixed) = \"fa1337dd-b0f1-4e34-a37e-222fb584703f\"\n#2 (varint) = 20",
+          "responseWire": "#1 (fixed) = \"\\n$38046882-e314-4c44-b886-6a7cfa99052e\\u0012$fa1337dd-b0f1-4e34-a37e-222fb584703f\\u001a$3e3bae6a-087f-4ea6-8670-3a756c8985fa\\\"�\\u0001htt…\"\n!! incomplete: stopped at byte 5/37533",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "416",
+          "requestWire": "#1 (fixed) = \"fa1337dd-b0f1-4e34-a37e-222fb584703f\"\n#2 (varint) = 20\n#3 (fixed) = \"Tv+BAwEBGUxpc3RVc2VyVmlkZW9zVjJQYWdlVG9rZW4B/4IAAQIBEkxhc3RSZXBseVN0YXJ0VGltZQH/hAABCkxhc3RDYXJkSUQBDAAAABD/gwUBAQRUaW1l…\"",
+          "responseWire": "#1 (fixed) = \"\\n$07f2c4a7-54be-461a-abf9-9dcb87de105d\\u0012$fa1337dd-b0f1-4e34-a37e-222fb584703f\\u001a$30d66ab9-f3e2-4ee3-aa3b-624f2caf4703\\\"�\\u0001htt…\"\n!! incomplete: stopped at byte 5/18649",
+          "responseSignature": "1:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "POST /user.v1.MessengerService/CreateFcmToken",
+      "method": "POST",
+      "path": "/user.v1.MessengerService/CreateFcmToken",
+      "count": 3,
+      "statuses": {
+        "200": 2,
+        "401": 1
+      },
+      "requestSchema": [
+        "1:string"
+      ],
+      "responseSchemas": [
+        "",
+        "1:string"
+      ],
+      "samples": [
+        {
+          "idx": "225",
+          "requestWire": "#1 (fixed) = \"eQK2zJGCQDiflUs3xLeM4U:APA91bGp7_70P8NHT6qlb0UWOR-LpEzlbG042yS4bEzRM4anQ9L7DTcgj6h7kf1R_ScgCVRWmDZ29aRsqzM0R0fbn2bUrjjVI…\"\n!! incomplete: stopped at byte 5/147",
+          "responseWire": "#1 (fixed) = \"\\n$d8b97c09-9817-420d-a6a9-eb248a79c8eb\\u0012�\\u0001eQK2zJGCQDiflUs3xLeM4U:APA91bGp7_70P8NHT6qlb0UWOR-LpEzlbG042yS4bEzRM4anQ9L7DTcg…\"\n!! incomplete: stopped at byte 5/248",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "241",
+          "requestWire": "#1 (fixed) = \"eQK2zJGCQDiflUs3xLeM4U:APA91bGp7_70P8NHT6qlb0UWOR-LpEzlbG042yS4bEzRM4anQ9L7DTcgj6h7kf1R_ScgCVRWmDZ29aRsqzM0R0fbn2bUrjjVI…\"\n!! incomplete: stopped at byte 5/147",
+          "responseWire": "#1 (fixed) = \"\\n$3c6f015c-a221-49a2-88aa-b9d03460c641\\u0012�\\u0001eQK2zJGCQDiflUs3xLeM4U:APA91bGp7_70P8NHT6qlb0UWOR-LpEzlbG042yS4bEzRM4anQ9L7DTcg…\"\n!! incomplete: stopped at byte 5/248",
+          "responseSignature": "1:string"
+        }
+      ],
+      "errorResponses": [
+        {
+          "idx": "203",
+          "body": "{\"code\":\"unauthenticated\",\"message\":\"Unauthorized (requestID=`c14ab44e-05ce-4f02-8503-e217b69e5ee8`)\"}"
+        }
+      ]
+    },
+    {
+      "key": "GET /user.v1.UserService/GetUserPrivate",
+      "method": "GET",
+      "path": "/user.v1.UserService/GetUserPrivate",
+      "count": 3,
+      "statuses": {
+        "200": 3
+      },
+      "requestSchema": [],
+      "responseSchemas": [
+        "1:string"
+      ],
+      "samples": [
+        {
+          "idx": "237",
+          "requestWire": null,
+          "responseWire": "#1 (fixed) = \"\\n$3c6f015c-a221-49a2-88aa-b9d03460c641\\u0012\\bChilfish\\u001a\\bChilfish\\\"9https://app-static.replive.com/2025/04/18/hmflmlNYnw.jpeg:,\\n…\"\n!! incomplete: stopped at byte 5/572",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "238",
+          "requestWire": null,
+          "responseWire": "#1 (fixed) = \"\\n$3c6f015c-a221-49a2-88aa-b9d03460c641\\u0012\\bChilfish\\u001a\\bChilfish\\\"9https://app-static.replive.com/2025/04/18/hmflmlNYnw.jpeg:,\\n…\"\n!! incomplete: stopped at byte 5/572",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "242",
+          "requestWire": null,
+          "responseWire": "#1 (fixed) = \"\\n$3c6f015c-a221-49a2-88aa-b9d03460c641\\u0012\\bChilfish\\u001a\\bChilfish\\\"9https://app-static.replive.com/2025/04/18/hmflmlNYnw.jpeg:,\\n…\"\n!! incomplete: stopped at byte 5/572",
+          "responseSignature": "1:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.ChatService/ListPrimeChatRooms",
+      "method": "GET",
+      "path": "/user.v1.ChatService/ListPrimeChatRooms",
+      "count": 3,
+      "statuses": {
+        "200": 3
+      },
+      "requestSchema": [
+        "1:int"
+      ],
+      "responseSchemas": [
+        "1:string"
+      ],
+      "samples": [
+        {
+          "idx": "254",
+          "requestWire": "#1 (varint) = 100",
+          "responseWire": "#1 (fixed) = \"\\n$73a6836a-5453-4e1d-a9b0-9e3390db7c10\\u0012$3c6f015c-a221-49a2-88aa-b9d03460c641\\u001a�\\u0002\\n$73a6836a-5453-4e1d-a9b0-9e3390db7c10\\u0012\\nT…\"\n!! incomplete: stopped at byte 5/1506",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "262",
+          "requestWire": "#1 (varint) = 100",
+          "responseWire": "#1 (fixed) = \"\\n$73a6836a-5453-4e1d-a9b0-9e3390db7c10\\u0012$3c6f015c-a221-49a2-88aa-b9d03460c641\\u001a�\\u0002\\n$73a6836a-5453-4e1d-a9b0-9e3390db7c10\\u0012\\nT…\"\n!! incomplete: stopped at byte 5/1506",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "267",
+          "requestWire": "#1 (varint) = 100",
+          "responseWire": "#1 (fixed) = \"\\n$73a6836a-5453-4e1d-a9b0-9e3390db7c10\\u0012$3c6f015c-a221-49a2-88aa-b9d03460c641\\u001a�\\u0002\\n$73a6836a-5453-4e1d-a9b0-9e3390db7c10\\u0012\\nT…\"\n!! incomplete: stopped at byte 5/1506",
+          "responseSignature": "1:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.ChatService/GetChatRoom",
+      "method": "GET",
+      "path": "/user.v1.ChatService/GetChatRoom",
+      "count": 3,
+      "statuses": {
+        "200": 3
+      },
+      "requestSchema": [
+        "1:string,2:string"
+      ],
+      "responseSchemas": [
+        "1:string"
+      ],
+      "samples": [
+        {
+          "idx": "283",
+          "requestWire": "#1 (fixed) = \"844f3a16-4b17-4d6f-93cf-0244c1bacb6a\"\n#2 (fixed) = \"d155d9fe-6de3-4fcc-b2af-17eee11e65e4\"",
+          "responseWire": "#1 (fixed) = \"\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012$d155d9fe-6de3-4fcc-b2af-17eee11e65e4\\u001a�\\u0004\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012\\u00062…\"\n!! incomplete: stopped at byte 5/1539",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "335",
+          "requestWire": "#1 (fixed) = \"844f3a16-4b17-4d6f-93cf-0244c1bacb6a\"\n#2 (fixed) = \"d155d9fe-6de3-4fcc-b2af-17eee11e65e4\"",
+          "responseWire": "#1 (fixed) = \"\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012$d155d9fe-6de3-4fcc-b2af-17eee11e65e4\\u001a�\\u0004\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012\\u00062…\"\n!! incomplete: stopped at byte 5/1539",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "471",
+          "requestWire": "#1 (fixed) = \"844f3a16-4b17-4d6f-93cf-0244c1bacb6a\"\n#2 (fixed) = \"d155d9fe-6de3-4fcc-b2af-17eee11e65e4\"",
+          "responseWire": "#1 (fixed) = \"\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012$d155d9fe-6de3-4fcc-b2af-17eee11e65e4\\u001a�\\u0004\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012\\u00062…\"\n!! incomplete: stopped at byte 5/1539",
+          "responseSignature": "1:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.LiveService/ListOshiVideos",
+      "method": "GET",
+      "path": "/user.v1.LiveService/ListOshiVideos",
+      "count": 3,
+      "statuses": {
+        "200": 3
+      },
+      "requestSchema": [
+        "1:string,2:int"
+      ],
+      "responseSchemas": [
+        "1:string"
+      ],
+      "samples": [
+        {
+          "idx": "339",
+          "requestWire": "#1 (fixed) = \"eb450d76-8dbb-48dc-8529-2d6b3708e5bc\"\n#2 (varint) = 100",
+          "responseWire": null,
+          "responseSignature": null
+        },
+        {
+          "idx": "373",
+          "requestWire": "#1 (fixed) = \"01ca6725-6465-4838-ae6b-b9b64256f046\"\n#2 (varint) = 100",
+          "responseWire": null,
+          "responseSignature": null
+        },
+        {
+          "idx": "385",
+          "requestWire": "#1 (fixed) = \"680608e7-9270-4b95-8a4c-05481888513d\"\n#2 (varint) = 100",
+          "responseWire": "#1 (fixed) = \"\\n$38046882-e314-4c44-b886-6a7cfa99052e\\u0012$fa1337dd-b0f1-4e34-a37e-222fb584703f\\u001a$3e3bae6a-087f-4ea6-8670-3a756c8985fa\\\"�\\u0001htt…\"\n!! incomplete: stopped at byte 5/54525",
+          "responseSignature": "1:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.UserService/GetOshiProfile",
+      "method": "GET",
+      "path": "/user.v1.UserService/GetOshiProfile",
+      "count": 3,
+      "statuses": {
+        "200": 3
+      },
+      "requestSchema": [
+        "1:string"
+      ],
+      "responseSchemas": [
+        "1:string"
+      ],
+      "samples": [
+        {
+          "idx": "340",
+          "requestWire": "#1 (fixed) = \"eb450d76-8dbb-48dc-8529-2d6b3708e5bc\"",
+          "responseWire": "#1 (fixed) = \"\\n$eb450d76-8dbb-48dc-8529-2d6b3708e5bc\\u0012\\f西尾夕香\\u0018\\u0001\\\"9https://app-static.replive.com/2025/04/10/UoFQrxHNrT.jpeg*�\\u0005\\n$844f3a16-4…\"\n!! incomplete: stopped at byte 5/930",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "374",
+          "requestWire": "#1 (fixed) = \"01ca6725-6465-4838-ae6b-b9b64256f046\"",
+          "responseWire": "#1 (fixed) = \"\\n$01ca6725-6465-4838-ae6b-b9b64256f046\\u0012\\f直田姫奈\\u0018\\u0001\\\"9https://app-static.replive.com/2025/02/02/P91ILrX5pP.jpeg*�\\u0003\\n$c6159882-0…\"\n!! incomplete: stopped at byte 5/694",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "386",
+          "requestWire": "#1 (fixed) = \"680608e7-9270-4b95-8a4c-05481888513d\"",
+          "responseWire": "#1 (fixed) = \"\\n$680608e7-9270-4b95-8a4c-05481888513d\\u0012\\f高尾奏音\\u0018\\u0001\\\"9https://app-static.replive.com/2026/03/26/tpqWrxLrSk.jpeg*�\\u0004\\n$fa1337dd-b…\"\n!! incomplete: stopped at byte 5/842",
+          "responseSignature": "1:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.UserService/ListUserReportReasons",
+      "method": "GET",
+      "path": "/user.v1.UserService/ListUserReportReasons",
+      "count": 3,
+      "statuses": {
+        "200": 3
+      },
+      "requestSchema": [],
+      "responseSchemas": [
+        "1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string}"
+      ],
+      "samples": [
+        {
+          "idx": "351",
+          "requestWire": null,
+          "responseWire": "#1 (message, 46B)\n  #1 (fixed) = \"reason-trouble-message\"\n  #2 (fixed) = \"Unsolicited Messages\"\n#1 (message, 56B)\n  #1 (fixed) = \"reason-wrong-information\"\n  #2 (fixed) = \"Information that may mislead\"\n#1 (message, 63B)\n  #1 (fixed) = \"reason-sensitive-content\"\n  #2 (fixed) = \"Nudity or sexually explicit content\"\n#1 (message, 54B)\n  #1 (fixed) = \"reason-violence-content\"\n  #2 (fixed) = \"Violent or shocking content\"\n#1 (message, 40B)\n  #1 (fixed) = \"reason-self-harm\"\n  #2 (fixed) = \"Suicide or self-harm\"\n#1 (message, 66B)\n  #1 (fixed) = \"reason-discriminatory-speech\"\n  #2 (fixed) = \"Discriminatory language or conduct\"\n#1 (message, 86B)\n  #1 (fixed) = \"reason-infringement-intellectual-property\"\n  #2 (fixed) = \"Violation of intellectual property rights\"\n#1 (message, 43B)\n  #1 (fixed) = \"reason-harassment\"\n  #2 (fixed) = \"Harassment or bullying\"\n#1 (message, 57B)\n  #1 (fixed) = \"reason-illegal\"\n  #2 (fixed) = \"Illegal activities and restricted items\"\n#1 (message, 40B)\n  #1 (fixed) = \"reason-underage-safe\"\n  #2 (fixed) = \"Safety of minors\"\n#1 (message, 76B)\n  #1 (fixed) = \"reason-dangerous-person-organizations\"\n  #2 (fixed) = \"Dangerous persons and organizations\"\n#1 (message, 22B)\n  #1 (fixed) = \"reason-others\"\n  #2 (fixed) = \"Other\"",
+          "responseSignature": "1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string}"
+        },
+        {
+          "idx": "378",
+          "requestWire": null,
+          "responseWire": "#1 (message, 46B)\n  #1 (fixed) = \"reason-trouble-message\"\n  #2 (fixed) = \"Unsolicited Messages\"\n#1 (message, 56B)\n  #1 (fixed) = \"reason-wrong-information\"\n  #2 (fixed) = \"Information that may mislead\"\n#1 (message, 63B)\n  #1 (fixed) = \"reason-sensitive-content\"\n  #2 (fixed) = \"Nudity or sexually explicit content\"\n#1 (message, 54B)\n  #1 (fixed) = \"reason-violence-content\"\n  #2 (fixed) = \"Violent or shocking content\"\n#1 (message, 40B)\n  #1 (fixed) = \"reason-self-harm\"\n  #2 (fixed) = \"Suicide or self-harm\"\n#1 (message, 66B)\n  #1 (fixed) = \"reason-discriminatory-speech\"\n  #2 (fixed) = \"Discriminatory language or conduct\"\n#1 (message, 86B)\n  #1 (fixed) = \"reason-infringement-intellectual-property\"\n  #2 (fixed) = \"Violation of intellectual property rights\"\n#1 (message, 43B)\n  #1 (fixed) = \"reason-harassment\"\n  #2 (fixed) = \"Harassment or bullying\"\n#1 (message, 57B)\n  #1 (fixed) = \"reason-illegal\"\n  #2 (fixed) = \"Illegal activities and restricted items\"\n#1 (message, 40B)\n  #1 (fixed) = \"reason-underage-safe\"\n  #2 (fixed) = \"Safety of minors\"\n#1 (message, 76B)\n  #1 (fixed) = \"reason-dangerous-person-organizations\"\n  #2 (fixed) = \"Dangerous persons and organizations\"\n#1 (message, 22B)\n  #1 (fixed) = \"reason-others\"\n  #2 (fixed) = \"Other\"",
+          "responseSignature": "1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string}"
+        },
+        {
+          "idx": "392",
+          "requestWire": null,
+          "responseWire": "#1 (message, 46B)\n  #1 (fixed) = \"reason-trouble-message\"\n  #2 (fixed) = \"Unsolicited Messages\"\n#1 (message, 56B)\n  #1 (fixed) = \"reason-wrong-information\"\n  #2 (fixed) = \"Information that may mislead\"\n#1 (message, 63B)\n  #1 (fixed) = \"reason-sensitive-content\"\n  #2 (fixed) = \"Nudity or sexually explicit content\"\n#1 (message, 54B)\n  #1 (fixed) = \"reason-violence-content\"\n  #2 (fixed) = \"Violent or shocking content\"\n#1 (message, 40B)\n  #1 (fixed) = \"reason-self-harm\"\n  #2 (fixed) = \"Suicide or self-harm\"\n#1 (message, 66B)\n  #1 (fixed) = \"reason-discriminatory-speech\"\n  #2 (fixed) = \"Discriminatory language or conduct\"\n#1 (message, 86B)\n  #1 (fixed) = \"reason-infringement-intellectual-property\"\n  #2 (fixed) = \"Violation of intellectual property rights\"\n#1 (message, 43B)\n  #1 (fixed) = \"reason-harassment\"\n  #2 (fixed) = \"Harassment or bullying\"\n#1 (message, 57B)\n  #1 (fixed) = \"reason-illegal\"\n  #2 (fixed) = \"Illegal activities and restricted items\"\n#1 (message, 40B)\n  #1 (fixed) = \"reason-underage-safe\"\n  #2 (fixed) = \"Safety of minors\"\n#1 (message, 76B)\n  #1 (fixed) = \"reason-dangerous-person-organizations\"\n  #2 (fixed) = \"Dangerous persons and organizations\"\n#1 (message, 22B)\n  #1 (fixed) = \"reason-others\"\n  #2 (fixed) = \"Other\"",
+          "responseSignature": "1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string}"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.LiveService/ListRepliedVideos",
+      "method": "GET",
+      "path": "/user.v1.LiveService/ListRepliedVideos",
+      "count": 3,
+      "statuses": {
+        "200": 3
+      },
+      "requestSchema": [
+        "1:string,2:int"
+      ],
+      "responseSchemas": [],
+      "samples": [
+        {
+          "idx": "353",
+          "requestWire": "#1 (fixed) = \"844f3a16-4b17-4d6f-93cf-0244c1bacb6a\"\n#2 (varint) = 20",
+          "responseWire": null,
+          "responseSignature": null
+        },
+        {
+          "idx": "377",
+          "requestWire": "#1 (fixed) = \"c6159882-059f-4ea7-8aa2-f12a59cb402d\"\n#2 (varint) = 20",
+          "responseWire": null,
+          "responseSignature": null
+        },
+        {
+          "idx": "393",
+          "requestWire": "#1 (fixed) = \"fa1337dd-b0f1-4e34-a37e-222fb584703f\"\n#2 (varint) = 20",
+          "responseWire": null,
+          "responseSignature": null
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.CalendarService/HasCalendarScheduleChangeUpdates",
+      "method": "GET",
+      "path": "/user.v1.CalendarService/HasCalendarScheduleChangeUpdates",
+      "count": 2,
+      "statuses": {
+        "200": 2
+      },
+      "requestSchema": [],
+      "responseSchemas": [
+        "1:int"
+      ],
+      "samples": [
+        {
+          "idx": "317",
+          "requestWire": null,
+          "responseWire": "#1 (varint) = 1",
+          "responseSignature": "1:int"
+        },
+        {
+          "idx": "457",
+          "requestWire": null,
+          "responseWire": "#1 (varint) = 1",
+          "responseSignature": "1:int"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.CalendarService/GetMyCalendar",
+      "method": "GET",
+      "path": "/user.v1.CalendarService/GetMyCalendar",
+      "count": 2,
+      "statuses": {
+        "200": 2
+      },
+      "requestSchema": [],
+      "responseSchemas": [
+        "1:string"
+      ],
+      "samples": [
+        {
+          "idx": "318",
+          "requestWire": null,
+          "responseWire": "#1 (fixed) = \"\\n�\\u0005\\n$01ca6725-6465-4838-ae6b-b9b64256f046\\u0012�\\u0004\\n$01ca6725-6465-4838-ae6b-b9b64256f046\\u0012\\f直田姫奈\\u0018\\u0001\\\"9https://app-static.replive.c…\"\n!! incomplete: stopped at byte 5/1768",
+          "responseSignature": "1:string"
+        },
+        {
+          "idx": "458",
+          "requestWire": null,
+          "responseWire": "#1 (fixed) = \"\\n�\\u0005\\n$01ca6725-6465-4838-ae6b-b9b64256f046\\u0012�\\u0004\\n$01ca6725-6465-4838-ae6b-b9b64256f046\\u0012\\f直田姫奈\\u0018\\u0001\\\"9https://app-static.replive.c…\"\n!! incomplete: stopped at byte 5/1768",
+          "responseSignature": "1:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.UserService/ListFollowings",
+      "method": "GET",
+      "path": "/user.v1.UserService/ListFollowings",
+      "count": 2,
+      "statuses": {
+        "200": 2
+      },
+      "requestSchema": [
+        "1:string,3:int",
+        "1:string,5:int,3:int"
+      ],
+      "responseSchemas": [
+        "1:string"
+      ],
+      "samples": [
+        {
+          "idx": "357",
+          "requestWire": "#1 (fixed) = \"844f3a16-4b17-4d6f-93cf-0244c1bacb6a\"\n#3 (varint) = 20",
+          "responseWire": null,
+          "responseSignature": null
+        },
+        {
+          "idx": "370",
+          "requestWire": "#1 (fixed) = \"me\"\n#5 (varint) = 2\n#3 (varint) = 20",
+          "responseWire": "#1 (fixed) = \"\\b\\u0002\\u001a�\\u0004\\n$680608e7-9270-4b95-8a4c-05481888513d\\u0012\\f高尾奏音\\u0018\\u0001\\\"9https://app-static.replive.com/2026/03/26/tpqWrxLrSk.jpeg*�\\u0003\\n$fa133…\"\n!! incomplete: stopped at byte 5/2881",
+          "responseSignature": "1:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "POST /user.v1.ChatService/UpdateChatRoomNotification",
+      "method": "POST",
+      "path": "/user.v1.ChatService/UpdateChatRoomNotification",
+      "count": 2,
+      "statuses": {
+        "200": 2
+      },
+      "requestSchema": [
+        "1:string,2:string",
+        "1:string,2:string,3:int"
+      ],
+      "responseSchemas": [],
+      "samples": [
+        {
+          "idx": "520",
+          "requestWire": "#1 (fixed) = \"844f3a16-4b17-4d6f-93cf-0244c1bacb6a\"\n#2 (fixed) = \"d155d9fe-6de3-4fcc-b2af-17eee11e65e4\"",
+          "responseWire": null,
+          "responseSignature": null
+        },
+        {
+          "idx": "523",
+          "requestWire": "#1 (fixed) = \"844f3a16-4b17-4d6f-93cf-0244c1bacb6a\"\n#2 (fixed) = \"d155d9fe-6de3-4fcc-b2af-17eee11e65e4\"\n#3 (varint) = 1",
+          "responseWire": null,
+          "responseSignature": null
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.UserService/GetMyLanguage",
+      "method": "GET",
+      "path": "/user.v1.UserService/GetMyLanguage",
+      "count": 1,
+      "statuses": {
+        "200": 1
+      },
+      "requestSchema": [
+        "1:msg{12:bytes}"
+      ],
+      "responseSchemas": [
+        "1:msg{1:string,2:string}"
+      ],
+      "samples": [
+        {
+          "idx": "198",
+          "requestWire": "#1 (message, 5B)\n  #12 bytes[4] 6e2d5553",
+          "responseWire": "#1 (message, 13B)\n  #1 (fixed) = \"en\"\n  #2 (fixed) = \"English\"",
+          "responseSignature": "1:msg{1:string,2:string}"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.UserService/ListSupportedCountries",
+      "method": "GET",
+      "path": "/user.v1.UserService/ListSupportedCountries",
+      "count": 1,
+      "statuses": {
+        "200": 1
+      },
+      "requestSchema": [
+        "1:string"
+      ],
+      "responseSchemas": [
+        "1:msg{1:string,2:string}"
+      ],
+      "samples": [
+        {
+          "idx": "199",
+          "requestWire": "#1 (fixed) = \"en\"",
+          "responseWire": "#1 (message, 11B)\n  #1 (fixed) = \"JP\"\n  #2 (fixed) = \"Japan\"",
+          "responseSignature": "1:msg{1:string,2:string}"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.UserService/ListGenres",
+      "method": "GET",
+      "path": "/user.v1.UserService/ListGenres",
+      "count": 1,
+      "statuses": {
+        "200": 1
+      },
+      "requestSchema": [
+        "1:string,2:string"
+      ],
+      "responseSchemas": [
+        "1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string}"
+      ],
+      "samples": [
+        {
+          "idx": "201",
+          "requestWire": "#1 (fixed) = \"en\"\n#2 (fixed) = \"JP\"",
+          "responseWire": "#1 (message, 26B)\n  #1 (fixed) = \"voice_actor\"\n  #2 (fixed) = \"Voice Actor\"\n#1 (message, 14B)\n  #1 (fixed) = \"actor\"\n  #2 (fixed) = \"Actor\"\n#1 (message, 16B)\n  #1 (fixed) = \"artist\"\n  #2 (fixed) = \"Artist\"\n#1 (message, 16B)\n  #1 (fixed) = \"sports\"\n  #2 (fixed) = \"Sports\"\n#1 (message, 34B)\n  #1 (fixed) = \"fortune_telling\"\n  #2 (fixed) = \"Fortune Telling\"",
+          "responseSignature": "1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string},1:msg{1:string,2:string}"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.UserService/GetPrivacyPolicyURL",
+      "method": "GET",
+      "path": "/user.v1.UserService/GetPrivacyPolicyURL",
+      "count": 1,
+      "statuses": {
+        "200": 1
+      },
+      "requestSchema": [
+        "1:string,2:string"
+      ],
+      "responseSchemas": [
+        "1:string,2:string,3:bytes,456021893316343:bytes"
+      ],
+      "samples": [
+        {
+          "idx": "202",
+          "requestWire": "#1 (fixed) = \"en\"\n#2 (fixed) = \"JP\"",
+          "responseWire": "#1 (fixed) = \"https://replive.com/legal/privacy-policy-jp\"\n#2 (fixed) = \"https://replive.com/legal/terms-of-service-jp\"\n#3 bytes[6] 08efbfbdefbf\n#456021893316343 bytes[4] 220608ef\n!! incomplete: stopped at byte 122/124",
+          "responseSignature": "1:string,2:string,3:bytes,456021893316343:bytes"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "POST /user.v1.UserService/SignupAsGuest",
+      "method": "POST",
+      "path": "/user.v1.UserService/SignupAsGuest",
+      "count": 1,
+      "statuses": {
+        "200": 1
+      },
+      "requestSchema": [
+        "1:string,2:string,4:string"
+      ],
+      "responseSchemas": [
+        "1:string,2:string"
+      ],
+      "samples": [
+        {
+          "idx": "204",
+          "requestWire": "#1 (fixed) = \"JP\"\n#2 (fixed) = \"en\"\n#4 (fixed) = \"eQK2zJGCQDiflUs3xLeM4U:APA91bGp7_70P8NHT6qlb0UWOR-LpEzlbG042yS4bEzRM4anQ9L7DTcgj6h7kf1R_ScgCVRWmDZ29aRsqzM0R0fbn2bUrjjVI…\"\n!! incomplete: stopped at byte 13/155",
+          "responseWire": "#1 (fixed) = \"d8b97c09-9817-420d-a6a9-eb248a79c8eb\"\n#2 (fixed) = \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjI1MzQwMjMwMDc5OSwiaWF0IjoxNzk1OTQzNTU2LCJpc3MiOiJyZXBsaXZlLmpwIiwicmxfYWx…\"\n!! incomplete: stopped at byte 43/300",
+          "responseSignature": "1:string,2:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "POST /user.v1.UserService/UpdateUserPreferGenres",
+      "method": "POST",
+      "path": "/user.v1.UserService/UpdateUserPreferGenres",
+      "count": 1,
+      "statuses": {
+        "200": 1
+      },
+      "requestSchema": [
+        "1:string"
+      ],
+      "responseSchemas": [],
+      "samples": [
+        {
+          "idx": "209",
+          "requestWire": "#1 (fixed) = \"voice_actor\"",
+          "responseWire": null,
+          "responseSignature": null
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "POST /user.v1.UserService/UserAuthBySNS",
+      "method": "POST",
+      "path": "/user.v1.UserService/UserAuthBySNS",
+      "count": 1,
+      "statuses": {
+        "200": 1
+      },
+      "requestSchema": [
+        "1:int,5:string"
+      ],
+      "responseSchemas": [
+        "3:string"
+      ],
+      "samples": [
+        {
+          "idx": "235",
+          "requestWire": "#1 (varint) = 5\n#5 (fixed) = \"eyJhbGciOiJSUzI1NiIsImtpZCI6Ijk0M2EzYTVkN2Q5MTk2MjVhNDU0ZTQ4OWI3NWMyOWFkYWI1N2FjYmEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwc…\"\n!! incomplete: stopped at byte 7/1081",
+          "responseWire": "#3 (fixed) = \"\\n$3c6f015c-a221-49a2-88aa-b9d03460c641\\u0012\\bChilfish\\u001a\\bChilfish\\\"9https://app-static.replive.com/2025/04/18/hmflmlNYnw.jpeg:,\\n…\"\n!! incomplete: stopped at byte 5/1193",
+          "responseSignature": "3:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.UserService/ListMyOshis",
+      "method": "GET",
+      "path": "/user.v1.UserService/ListMyOshis",
+      "count": 1,
+      "statuses": {
+        "200": 1
+      },
+      "requestSchema": [
+        "1:int"
+      ],
+      "responseSchemas": [
+        "1:string"
+      ],
+      "samples": [
+        {
+          "idx": "248",
+          "requestWire": "#1 (varint) = 100",
+          "responseWire": "#1 (fixed) = \"\\n$eb450d76-8dbb-48dc-8529-2d6b3708e5bc\\u0012\\f西尾夕香\\u0018\\u0001\\\"9https://app-static.replive.com/2025/04/10/UoFQrxHNrT.jpeg*�\\u0004\\n$844f3a16-4…\"\n!! incomplete: stopped at byte 5/817",
+          "responseSignature": "1:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.UserService/GetReplivePremiumStatus",
+      "method": "GET",
+      "path": "/user.v1.UserService/GetReplivePremiumStatus",
+      "count": 1,
+      "statuses": {
+        "200": 1
+      },
+      "requestSchema": [],
+      "responseSchemas": [],
+      "samples": [
+        {
+          "idx": "252",
+          "requestWire": null,
+          "responseWire": null,
+          "responseSignature": null
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.ChatService/ListPrimeChatMessagesOfJoinedChatRooms",
+      "method": "GET",
+      "path": "/user.v1.ChatService/ListPrimeChatMessagesOfJoinedChatRooms",
+      "count": 1,
+      "statuses": {
+        "200": 1
+      },
+      "requestSchema": [
+        "1:int,4:int"
+      ],
+      "responseSchemas": [
+        "1:string"
+      ],
+      "samples": [
+        {
+          "idx": "263",
+          "requestWire": "#1 (varint) = 1000\n#4 (varint) = 1",
+          "responseWire": "#1 (fixed) = \"\\n$fa1337dd-b0f1-4e34-a37e-222fb584703f\\u0012$3c6f015c-a221-49a2-88aa-b9d03460c641\\u001a$80f0ed9a-20e7-4955-8d4d-e23f93845379 \\u0001*�\\u0003\\n…\"\n!! incomplete: stopped at byte 5/823",
+          "responseSignature": "1:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.PaymentService/GetCoinRate",
+      "method": "GET",
+      "path": "/user.v1.PaymentService/GetCoinRate",
+      "count": 1,
+      "statuses": {
+        "200": 1
+      },
+      "requestSchema": [],
+      "responseSchemas": [
+        "1:bytes"
+      ],
+      "samples": [
+        {
+          "idx": "271",
+          "requestWire": null,
+          "responseWire": "#1 bytes[12] 0a034a505910efbfbd012202\n!! incomplete: stopped at byte 16/16",
+          "responseSignature": "1:bytes"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "POST /user.v1.ChatService/UpdateChatRoomLastCheckTime",
+      "method": "POST",
+      "path": "/user.v1.ChatService/UpdateChatRoomLastCheckTime",
+      "count": 1,
+      "statuses": {
+        "200": 1
+      },
+      "requestSchema": [
+        "1:string,2:string,3:bytes,103:bytes"
+      ],
+      "responseSchemas": [],
+      "samples": [
+        {
+          "idx": "304",
+          "requestWire": "#1 (fixed) = \"844f3a16-4b17-4d6f-93cf-0244c1bacb6a\"\n#2 (fixed) = \"d155d9fe-6de3-4fcc-b2af-17eee11e65e4\"\n#3 bytes[12] 08efbfbdefbfbdefbfbdefbf\n#103 bytes[4] 10efbfbd\n!! incomplete: stopped at byte 106/106",
+          "responseWire": null,
+          "responseSignature": null
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.UserService/ListFollowedUsers",
+      "method": "GET",
+      "path": "/user.v1.UserService/ListFollowedUsers",
+      "count": 1,
+      "statuses": {
+        "200": 1
+      },
+      "requestSchema": [
+        "1:string,3:int"
+      ],
+      "responseSchemas": [
+        "1:msg{1:string,2:string,3:string},1:msg{1:string,2:string,3:string},1:string"
+      ],
+      "samples": [
+        {
+          "idx": "355",
+          "requestWire": "#1 (fixed) = \"844f3a16-4b17-4d6f-93cf-0244c1bacb6a\"\n#3 (varint) = 20",
+          "responseWire": "#1 (message, 67B)\n  #1 (fixed) = \"63521631-ccab-42ea-8f3a-0e8cdeee71a6\"\n  #2 (fixed) = \"diande5963\"\n  #3 (fixed) = \"どんちゃん\"\n#1 (message, 51B)\n  #1 (fixed) = \"817b8e39-6230-45e1-b09a-7e393b41f677\"\n  #2 (fixed) = \"BAU\"\n  #3 (fixed) = \"バウ\"\n#1 (fixed) = \"\\n$23daae95-fc27-4fdc-a4b6-508e457a7651\\u0012\\tweiyu2198\\u001a\\t王崇顺\\\"9https://app-static.replive.com/2026/04/28/E4FL5qkjIp.jpeg�\\u00019http…\"\n!! incomplete: stopped at byte 127/2098",
+          "responseSignature": "1:msg{1:string,2:string,3:string},1:msg{1:string,2:string,3:string},1:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "POST /user.v1.MessengerService/ListUserInformations",
+      "method": "POST",
+      "path": "/user.v1.MessengerService/ListUserInformations",
+      "count": 1,
+      "statuses": {
+        "200": 1
+      },
+      "requestSchema": [
+        "1:int,2:int,4:int"
+      ],
+      "responseSchemas": [
+        "1:string"
+      ],
+      "samples": [
+        {
+          "idx": "444",
+          "requestWire": "#1 (varint) = 100\n#2 (varint) = 20\n#4 (varint) = 1",
+          "responseWire": "#1 (fixed) = \"\\n$3c6f015c-a221-49a2-88aa-b9d03460c641\\u0012$cfbde8be-96b1-48ca-b805-461257692bea\\u0018! \\u0001*�\\u0003�\\u0002�\\u0003\\n�\\u0003\\n$fa1337dd-b0f1-4e34-a37e-222f…\"\n!! incomplete: stopped at byte 5/13327",
+          "responseSignature": "1:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.PaymentService/GetCoinBalance",
+      "method": "GET",
+      "path": "/user.v1.PaymentService/GetCoinBalance",
+      "count": 1,
+      "statuses": {
+        "200": 1
+      },
+      "requestSchema": [],
+      "responseSchemas": [
+        "1:string"
+      ],
+      "samples": [
+        {
+          "idx": "452",
+          "requestWire": null,
+          "responseWire": "#1 (fixed) = \"\"",
+          "responseSignature": "1:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.UserService/GetUser",
+      "method": "GET",
+      "path": "/user.v1.UserService/GetUser",
+      "count": 1,
+      "statuses": {
+        "200": 1
+      },
+      "requestSchema": [
+        "1:string"
+      ],
+      "responseSchemas": [
+        "1:string"
+      ],
+      "samples": [
+        {
+          "idx": "509",
+          "requestWire": "#1 (fixed) = \"844f3a16-4b17-4d6f-93cf-0244c1bacb6a\"",
+          "responseWire": "#1 (fixed) = \"\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a\\u0012\\u0006240y_k\\u001a\\f西尾夕香\\\"9https://app-static.replive.com/2025/04/10/UoFQrxHNrT.jpeg(\\u00018\\u0001b�\\u0001声優…\"\n!! incomplete: stopped at byte 5/571",
+          "responseSignature": "1:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.LiveService/GetCardBoxInfo",
+      "method": "GET",
+      "path": "/user.v1.LiveService/GetCardBoxInfo",
+      "count": 1,
+      "statuses": {
+        "200": 1
+      },
+      "requestSchema": [
+        "1:string"
+      ],
+      "responseSchemas": [
+        "7:string"
+      ],
+      "samples": [
+        {
+          "idx": "510",
+          "requestWire": "#1 (fixed) = \"844f3a16-4b17-4d6f-93cf-0244c1bacb6a\"",
+          "responseWire": "#7 (fixed) = \"\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a \\u00020�\\u00078І\\u0003X\"\n!! incomplete: stopped at byte 56/56",
+          "responseSignature": "7:string"
+        }
+      ],
+      "errorResponses": []
+    },
+    {
+      "key": "GET /user.v1.LiveService/GetCardAcceptanceSetting",
+      "method": "GET",
+      "path": "/user.v1.LiveService/GetCardAcceptanceSetting",
+      "count": 1,
+      "statuses": {
+        "200": 1
+      },
+      "requestSchema": [
+        "1:string"
+      ],
+      "responseSchemas": [
+        "1:string"
+      ],
+      "samples": [
+        {
+          "idx": "511",
+          "requestWire": "#1 (fixed) = \"844f3a16-4b17-4d6f-93cf-0244c1bacb6a\"",
+          "responseWire": "#1 (fixed) = \"\\n$844f3a16-4b17-4d6f-93cf-0244c1bacb6a \\u00020�\\u00078І\\u0003X\"\n!! incomplete: stopped at byte 56/56",
+          "responseSignature": "1:string"
+        }
+      ],
+      "errorResponses": []
+    }
+  ],
+  "fidelity": {
+    "lossyCount": 140,
+    "lossy": [
+      {
+        "idx": "190",
+        "path": "/user.v1.CommonService/GetFeatureAvailability?encoding=proto&base64=1&message=",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 36,
+        "resActual": 12,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "191",
+        "path": "/user.v1.CommonService/GetFeatureAvailability?encoding=proto&base64=1&message=",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 36,
+        "resActual": 12,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "198",
+        "path": "/user.v1.UserService/GetMyLanguage?encoding=proto&base64=1&message=CgVlbi1VUw%3D%3D",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 39,
+        "resActual": 15,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "199",
+        "path": "/user.v1.UserService/ListSupportedCountries?encoding=proto&base64=1&message=CgJlbg%3D%3D",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 37,
+        "resActual": 13,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "201",
+        "path": "/user.v1.UserService/ListGenres?encoding=proto&base64=1&message=CgJlbhICSlA%3D",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 110,
+        "resActual": 116,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "202",
+        "path": "/user.v1.UserService/GetPrivacyPolicyURL?encoding=proto&base64=1&message=CgJlbhICSlA%3D",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 109,
+        "resActual": 124,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "203",
+        "path": "/user.v1.MessengerService/CreateFcmToken",
+        "reqDeclared": 145,
+        "reqActual": 147,
+        "resDeclared": 102,
+        "resActual": 102,
+        "reqLossy": true,
+        "resLossy": false
+      },
+      {
+        "idx": "204",
+        "path": "/user.v1.UserService/SignupAsGuest",
+        "reqDeclared": 153,
+        "reqActual": 155,
+        "resDeclared": 280,
+        "resActual": 300,
+        "reqLossy": true,
+        "resLossy": true
+      },
+      {
+        "idx": "209",
+        "path": "/user.v1.UserService/UpdateUserPreferGenres",
+        "reqDeclared": 13,
+        "reqActual": 13,
+        "resDeclared": 23,
+        "resActual": 0,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "224",
+        "path": "/user.v1.CommonService/GetFeatureAvailability?encoding=proto&base64=1&message=",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 36,
+        "resActual": 12,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "225",
+        "path": "/user.v1.MessengerService/CreateFcmToken",
+        "reqDeclared": 145,
+        "reqActual": 147,
+        "resDeclared": 229,
+        "resActual": 248,
+        "reqLossy": true,
+        "resLossy": true
+      },
+      {
+        "idx": "226",
+        "path": "/user.v1.LiveService/CheckStreamingLive?encoding=proto&base64=1&message=",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 23,
+        "resActual": 0,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "227",
+        "path": "/user.v1.UserService/PingOnline",
+        "reqDeclared": 0,
+        "reqActual": 0,
+        "resDeclared": 23,
+        "resActual": 0,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "228",
+        "path": "/user.v1.LiveService/CheckStreamingLive?encoding=proto&base64=1&message=",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 23,
+        "resActual": 0,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "235",
+        "path": "/user.v1.UserService/UserAuthBySNS",
+        "reqDeclared": 1079,
+        "reqActual": 1081,
+        "resDeclared": 729,
+        "resActual": 1193,
+        "reqLossy": true,
+        "resLossy": true
+      },
+      {
+        "idx": "237",
+        "path": "/user.v1.UserService/GetUserPrivate?encoding=proto&base64=1&message=",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 293,
+        "resActual": 572,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "238",
+        "path": "/user.v1.UserService/GetUserPrivate?encoding=proto&base64=1&message=",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 293,
+        "resActual": 572,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "239",
+        "path": "/user.v1.CommonService/GetFeatureAvailability?encoding=proto&base64=1&message=",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 36,
+        "resActual": 12,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "240",
+        "path": "/user.v1.LiveService/CheckStreamingLive?encoding=proto&base64=1&message=",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 23,
+        "resActual": 0,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "241",
+        "path": "/user.v1.MessengerService/CreateFcmToken",
+        "reqDeclared": 145,
+        "reqActual": 147,
+        "resDeclared": 229,
+        "resActual": 248,
+        "reqLossy": true,
+        "resLossy": true
+      },
+      {
+        "idx": "242",
+        "path": "/user.v1.UserService/GetUserPrivate?encoding=proto&base64=1&message=",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 293,
+        "resActual": 572,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "244",
+        "path": "/user.v1.UserService/PingOnline",
+        "reqDeclared": 0,
+        "reqActual": 0,
+        "resDeclared": 28,
+        "resActual": 4,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "245",
+        "path": "/user.v1.LiveService/CheckStreamingLive?encoding=proto&base64=1&message=",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 23,
+        "resActual": 0,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "246",
+        "path": "/user.v1.UserService/ListRecommendedOshis?encoding=proto&base64=1&message=EBQgASgC",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 23,
+        "resActual": 0,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "248",
+        "path": "/user.v1.UserService/ListMyOshis?encoding=proto&base64=1&message=CGQ%3D",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 539,
+        "resActual": 817,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "250",
+        "path": "/user.v1.ChatService/ListChatRooms?encoding=proto&base64=1&message=CBQ%3D",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 530,
+        "resActual": 757,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "252",
+        "path": "/user.v1.UserService/GetReplivePremiumStatus?encoding=proto&base64=1&message=",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 23,
+        "resActual": 0,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "254",
+        "path": "/user.v1.ChatService/ListPrimeChatRooms?encoding=proto&base64=1&message=CGQ%3D",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 707,
+        "resActual": 1506,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "262",
+        "path": "/user.v1.ChatService/ListPrimeChatRooms?encoding=proto&base64=1&message=CGQ%3D",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 707,
+        "resActual": 1506,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "263",
+        "path": "/user.v1.ChatService/ListPrimeChatMessagesOfJoinedChatRooms?encoding=proto&base64=1&message=COgHIAE%3D",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 545,
+        "resActual": 823,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "265",
+        "path": "/user.v1.ChatService/ListChatRooms?encoding=proto&base64=1&message=CBQ%3D",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 530,
+        "resActual": 757,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "267",
+        "path": "/user.v1.ChatService/ListPrimeChatRooms?encoding=proto&base64=1&message=CGQ%3D",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 707,
+        "resActual": 1506,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "269",
+        "path": "/user.v1.UserService/ListRecommendedOshis?encoding=proto&base64=1&message=EAk%3D",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 2623,
+        "resActual": 6199,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "271",
+        "path": "/user.v1.PaymentService/GetCoinRate?encoding=proto&base64=1&message=",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 38,
+        "resActual": 16,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "281",
+        "path": "/user.v1.ChatService/ListChatMessagesOfJoinedChatRooms?encoding=proto&base64=1&message=CGQSJDA2Njc1YTdkLTdkODMtNDNmNS1hYzk0LTdkNmY1ZTM5ZjQ3NygB",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 3021,
+        "resActual": 16078,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "283",
+        "path": "/user.v1.ChatService/GetChatRoom?encoding=proto&base64=1&message=CiQ4NDRmM2ExNi00YjE3LTRkNmYtOTNjZi0wMjQ0YzFiYWNiNmESJGQxNTVkOWZlLTZkZTMtNGZjYy1iMmFmLTE3ZWVlMTFlNjVlNA%3D%3D",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 645,
+        "resActual": 1539,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "303",
+        "path": "/user.v1.ChatService/ListChatMessagesOfJoinedChatRooms?encoding=proto&base64=1&message=CGQSJDVjMTgzMDdjLTlhNWUtNDlmYy05OGY3LTA3NGRlZjk5YTBkNw%3D%3D",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 2507,
+        "resActual": 17987,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "304",
+        "path": "/user.v1.ChatService/UpdateChatRoomLastCheckTime",
+        "reqDeclared": 90,
+        "reqActual": 106,
+        "resDeclared": 23,
+        "resActual": 0,
+        "reqLossy": true,
+        "resLossy": true
+      },
+      {
+        "idx": "312",
+        "path": "/user.v1.ChatService/ListChatMessagesOfJoinedChatRooms?encoding=proto&base64=1&message=CGQSJDJjNzg1NjRhLWRkOTktNGVjYi05OWE0LWI4NjI1NzZjYjg0Nw%3D%3D",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 62,
+        "resActual": 38,
+        "reqLossy": false,
+        "resLossy": true
+      },
+      {
+        "idx": "313",
+        "path": "/user.v1.ChatService/ListChatRooms?encoding=proto&base64=1&message=CBQ%3D",
+        "reqDeclared": -1,
+        "reqActual": 0,
+        "resDeclared": 530,
+        "resActual": 757,
+        "reqLossy": false,
+        "resLossy": true
+      }
+    ]
+  }
+}
