@@ -12,13 +12,20 @@
 
 ```bash
 bun install
-cp .env.example .env    # 填写 VITE_ARCHIVE_BASE
-bun run dev             # http://localhost:9080
+bun run dev             # http://localhost:9080，直接读 scripts/data/archive
+```
+
+`bun run dev` 已包含本地归档服务：Vite 插件 `vite/archive-dev-server.ts` 把
+`scripts/data/archive` 映射成同源的 `/archive/v1/*` 与 `/archive/media/*`，
+不需要配置环境变量，也不连线上桶。数据目录缺失时会先构建：
+
+```bash
+cd scripts && bun pipeline/build-dataset.ts
 ```
 
 | 命令 | 作用 |
 | --- | --- |
-| `bun run dev` | 开发服务器（9080） |
+| `bun run dev` | 开发服务器（9080），含本地归档服务 |
 | `bun run typecheck` | `react-router typegen && tsc` |
 | `bun run lint` | Biome |
 | `bun run test` | Vitest（`app/lib/**` 纯逻辑） |
@@ -26,6 +33,8 @@ bun run dev             # http://localhost:9080
 | `bun run preview` | 预览构建产物 |
 
 ## 环境变量
+
+dev 下无需任何配置。生产构建必须提供 `VITE_ARCHIVE_BASE`，否则页面显示配置提示。
 
 | 变量 | 说明 |
 | --- | --- |

@@ -1,7 +1,7 @@
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { ja } from '@daypicker/react/locale/ja'
 import { CalendarDaysIcon, ChevronDownIcon } from 'lucide-react'
-import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useImperativeHandle, useMemo, useRef } from 'react'
 import type { Ref } from 'react'
 import { useSearchParams } from 'react-router'
 import type { LightboxState, MediaLookup } from '~/lib/archive/context'
@@ -44,15 +44,25 @@ export function Timeline({ messages, days, userOf, lookup, onOpenLightbox, ref }
   })
 
   // 首屏默认停在最新消息；带 ?m= 深链时让位给消息定位。
-  const didScrollToEnd = useRef(false)
-  useLayoutEffect(() => {
-    if (didScrollToEnd.current || !rows.length)
+  // 容器首帧可能没有高度，此时 scrollToIndex 会被忽略，需要等可测量后再滚。
+  // 不能用 ref 做一次性门控：StrictMode 会挂载两次，第一次的 cleanup 会取消排程，
+  // 门控一旦置位就再也不会重试。
+  const focusId = params.get('m')
+  useEffect(() => {
+    if (!rows.length || focusId)
       return
-    didScrollToEnd.current = true
-    if (params.get('m'))
-      return
-    virtualizer.scrollToIndex(rows.length - 1, { align: 'end' })
-  }, [rows.length, virtualizer, params])
+    let raf = 0
+    const attempt = () => {
+      const element = scrollRef.current
+      if (!element || element.clientHeight === 0) {
+        raf = requestAnimationFrame(attempt)
+        return
+      }
+      virtualizer.scrollToIndex(rows.length - 1, { align: 'end' })
+    }
+    attempt()
+    return () => cancelAnimationFrame(raf)
+  }, [rows.length, virtualizer, focusId])
 
   useImperativeHandle(ref, () => ({
     scrollToMessage(messageId) {
@@ -66,14 +76,24 @@ export function Timeline({ messages, days, userOf, lookup, onOpenLightbox, ref }
     },
   }), [rows, virtualizer])
 
-  // 深链 ?m=<id>：消息就绪后定位一次。
-  const focusId = params.get('m')
+  // 深链 ?m=<id>：消息就绪后定位一次，同样等容器可测量。
   useEffect(() => {
     if (!focusId || !rows.length)
       return
     const index = rows.findIndex(row => row.kind === 'message' && row.message.id === focusId)
-    if (index >= 0)
+    if (index < 0)
+      return
+    let raf = 0
+    const attempt = () => {
+      const element = scrollRef.current
+      if (!element || element.clientHeight === 0) {
+        raf = requestAnimationFrame(attempt)
+        return
+      }
       virtualizer.scrollToIndex(index, { align: 'center' })
+    }
+    attempt()
+    return () => cancelAnimationFrame(raf)
   }, [focusId, rows, virtualizer])
 
   const items = virtualizer.getVirtualItems()

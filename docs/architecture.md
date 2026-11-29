@@ -28,6 +28,21 @@
 - 数据不可变，一次会话内 `memo()` 复用同一次请求；跨会话交给 HTTP 缓存。
 - 页面不直接 `fetch`，统一经 `app/lib/archive/client.ts`，返回值是 Zod 校验过的对象。
 
+### 开发期数据源
+
+`vite/archive-dev-server.ts` 是一个 dev-only 的 Vite 插件，把 `scripts/data/archive`
+按同样的目录结构挂在同源路径下：
+
+```
+/archive/v1/*     → scripts/data/archive/v1/*
+/archive/media/*  → scripts/data/archive/media-public/*
+```
+
+- `media-originals`（392 MB 母带）不对外暴露。
+- 视频支持 `Range`，进度条拖动可用。
+- 配置层在 `import.meta.env.DEV` 下自动使用 `location.origin + /archive`，
+  因此 `bun run dev` 不需要任何环境变量；生产构建必须显式提供 `VITE_ARCHIVE_BASE`。
+
 ## 模块
 
 | 路径 | 职责 |
@@ -39,6 +54,7 @@
 | `app/lib/archive/stats.ts` | 类型计数、按日/按月聚合（纯函数） |
 | `app/lib/time.ts` | JST 日期与时间格式化（纯函数） |
 | `app/components/shared/` | 时间线、消息行、媒体查看器、搜索面板、状态页 |
+| `vite/archive-dev-server.ts` | dev-only 本地归档服务（Vite 插件） |
 
 ## 关键决策
 
