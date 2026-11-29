@@ -84,6 +84,7 @@ interface ArchiveMessage {
   type: "text" | "image" | "video" | "unknown";
   text?: string;
   createdAt: string;
+  date: string;
   ts: number;
   media?: {
     image?: string;
@@ -154,6 +155,11 @@ for (const list of [rawMyOshis, rawFollowings]) for (const o of list) mergeOshi(
 
 // ---------------------------------------------------------------- 规范化消息
 
+// 展示时区统一 JST（UTC+9），日期索引与统计都按 JST 切日，
+// 否则 23:30 JST 的消息会被归到前一天的 UTC 日期。
+const jstDate = (iso: string) =>
+  new Date(new Date(iso).getTime() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+
 const roomIds = new Set<string>(rawRooms.map((r) => r.id ?? r.roomId));
 for (const m of rawMessages) if (m.roomId) roomIds.add(m.roomId);
 
@@ -161,6 +167,7 @@ const messagesByRoom = new Map<string, ArchiveMessage[]>();
 for (const m of rawMessages) {
   if (!m.id || !m.roomId) continue;
   const ts = m.createdAt ? new Date(m.createdAt).getTime() : 0;
+  const createdAt = m.createdAt ?? new Date(ts).toISOString();
   const media: ArchiveMessage["media"] = {};
   if (m.imageUrl) media.image = m.imageUrl;
   if (m.videoUrl) media.video = m.videoUrl;
@@ -171,7 +178,8 @@ for (const m of rawMessages) {
     senderId: m.senderId ?? m.sender?.id ?? "",
     type: m.type ?? "unknown",
     ...(m.text ? { text: m.text } : {}),
-    createdAt: m.createdAt ?? new Date(ts).toISOString(),
+    createdAt,
+    date: jstDate(createdAt),
     ts,
     ...(Object.keys(media).length ? { media } : {}),
   };
@@ -194,7 +202,7 @@ for (const id of roomIds) {
   for (const m of msgs) {
     if (m.type === "image") images++;
     if (m.type === "video") videos++;
-    if (m.createdAt) days.add(m.createdAt.slice(0, 10));
+    days.add(m.date);
   }
   const room: ArchiveRoom = {
     id,
@@ -206,8 +214,8 @@ for (const id of roomIds) {
     lastMessageAt: meta?.lastMessageAt ?? msgs.at(-1)?.createdAt,
     messageCount: msgs.length,
     firstMessageAt: msgs[0]?.createdAt,
-    firstMessageDate: msgs[0]?.createdAt.slice(0, 10),
-    lastMessageDate: msgs.at(-1)?.createdAt.slice(0, 10),
+    firstMessageDate: msgs[0]?.date,
+    lastMessageDate: msgs.at(-1)?.date,
     daysWithMessages: days.size,
     mediaCount: { images, videos },
   };
@@ -225,9 +233,8 @@ const byHour = Array(24).fill(0);
 const byWeekday = Array(7).fill(0);
 for (const m of all) {
   byType[m.type] = (byType[m.type] ?? 0) + 1;
-  const d = new Date(m.ts);
-  const date = m.createdAt.slice(0, 10);
-  byDate[date] = (byDate[date] ?? 0) + 1;
+  const d = new Date(m.ts + 9 * 3600 * 1000);
+  byDate[m.date] = (byDate[m.date] ?? 0) + 1;
   byHour[d.getUTCHours()]++;
   byWeekday[d.getUTCDay()]++;
 }
@@ -297,7 +304,14 @@ const mediaManifest = {
     const variants = variantsFor(key, m.kind);
     const publicBytes = variants ? Object.values(variants).reduce((n, v) => n + v.bytes, 0) : 0;
     publicBytesTotal += publicBytes;
-    return { key, ...m, master: `media-originals/${key}.${ext}`, variants, publicBytes };
+    // 宽高用于客户端预留占位，避免图片加载造成的 CLS
+    const size = optIndex[key]?.size;
+    const entry: Record<string, unknown> = { key, ...m, master: `media-originals/${key}.${ext}`, variants, publicBytes };
+    if (size?.width && size?.height) {
+      entry.width = size.width;
+      entry.height = size.height;
+    }
+    return entry;
   }),
 };
 mediaManifest.publicBytes = publicBytesTotal;
@@ -322,8 +336,7 @@ for (const room of rooms) {
   const msgs = messagesByRoom.get(room.id) ?? [];
   const dayMap = new Map<string, number>();
   msgs.forEach((m, i) => {
-    const d = m.createdAt.slice(0, 10);
-    if (!dayMap.has(d)) dayMap.set(d, i);
+    if (!dayMap.has(m.date)) dayMap.set(m.date, i);
   });
   const days = [...dayMap.entries()].map(([date, index]) => ({ date, index }));
   const rel = `rooms/${room.id}/messages.json`;

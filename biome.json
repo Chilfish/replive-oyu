@@ -6,8 +6,19 @@
     "useIgnoreFile": false
   },
   "files": {
-    "ignoreUnknown": false,
-    "includes": ["**", "!components/ui", "!**/out", "!**/dist", "!**/.output"]
+    "ignoreUnknown": true,
+    "includes": [
+      "**",
+      "!**/components/ui/**",
+      "!**/out/**",
+      "!**/build/**",
+      "!**/dist/**",
+      "!**/.output/**",
+      "!**/.react-router/**",
+      "!**/node_modules/**",
+      "!**/scripts/**",
+      "!**/temp/**"
+    ]
   },
   "formatter": {
     "enabled": true,
@@ -58,6 +69,14 @@
   },
   "css": {
     "formatter": {
+      "enabled": false
+    },
+    "parser": {
+      "cssModules": false,
+      "allowWrongLineComments": true,
+      "tailwindDirectives": true
+    },
+    "linter": {
       "enabled": false
     }
   }

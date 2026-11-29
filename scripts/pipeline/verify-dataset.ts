@@ -42,7 +42,7 @@ for (const room of rooms) {
     check(["text", "image", "video", "unknown"].includes(m.type), `${room.id}[${i}]: bad type ${m.type}`);
   });
   for (const d of days) {
-    check(messages[d.index] && messages[d.index].createdAt.slice(0, 10) === d.date, `${room.id}: bad day index ${d.date}`);
+    check(messages[d.index]?.date === d.date, `${room.id}: bad day index ${d.date}`);
   }
   check(!room.firstMessageAt || room.firstMessageAt <= messages[0].createdAt, `${room.id}: firstMessageAt out of range`);
   check(!room.lastMessageAt || room.lastMessageAt >= messages.at(-1).createdAt, `${room.id}: lastMessageAt earlier than last message`);
