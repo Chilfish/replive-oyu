@@ -5,9 +5,8 @@ import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState 
 import { useSearchParams } from 'react-router'
 import { Button } from '~/components/ui/button'
 import type { LightboxState, MediaLookup } from '~/lib/archive/context'
-import { buildRows, dateAtRow, rowIndexOfDate, rowIndexOfMessage } from '~/lib/archive/rows'
+import { buildRows, rowIndexOfDate, rowIndexOfMessage } from '~/lib/archive/rows'
 import type { Message, User } from '~/lib/archive/schema'
-import { relativeDateLabel, todayJst } from '~/lib/time'
 import { cn } from '~/lib/utils'
 import { useAppConfigStore } from '~/stores/appConfig'
 import { DateSeparator, MessageRow } from './message-row'
@@ -38,7 +37,6 @@ export function Timeline({ messages, userOf, lookup, onOpenLightbox, ref }: Time
   const [params, setParams] = useSearchParams()
   const focusId = params.get('m')
   const [highlightId, setHighlightId] = useState<string | null>(null)
-  const [currentDate, setCurrentDate] = useState<string | null>(null)
   const [atBottom, setAtBottom] = useState(true)
   // 整屏开关是默认值，单条点击只覆盖自己；虚拟列表滚回来时状态还在。
   const showTranslation = useAppConfigStore((state) => state.showTranslation)
@@ -126,15 +124,6 @@ export function Timeline({ messages, userOf, lookup, onOpenLightbox, ref }: Time
   )
 
   const items = virtualizer.getVirtualItems()
-  const firstVisible = items[0]?.index ?? 0
-  // 顶部的日期分隔行已经露头时，浮层再显示同一天就是重复，隐藏掉。
-  const firstVisibleKind = rows[firstVisible]?.kind
-  const showDateChip = Boolean(currentDate) && firstVisibleKind !== 'date'
-
-  // 顶部日期跟着虚拟列表走，比给日期行做 sticky 更稳定（sticky 会被绝对定位裁掉）。
-  useEffect(() => {
-    setCurrentDate(dateAtRow(rows, firstVisible))
-  }, [rows, firstVisible])
 
   useEffect(() => {
     const element = scrollRef.current
@@ -183,19 +172,6 @@ export function Timeline({ messages, userOf, lookup, onOpenLightbox, ref }: Time
               )
             })}
           </div>
-        </div>
-
-        {/* 顶部日期浮层：日期分隔行滚出视口后回答「这是哪一天」。 */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center pt-3">
-          <span
-            className={cn(
-              'rounded-full border bg-popover/92 px-3 py-1 font-medium text-xs tabular-nums shadow-sm/5 backdrop-blur',
-              'transition-opacity duration-200',
-              showDateChip ? 'opacity-100' : 'opacity-0',
-            )}
-          >
-            {showDateChip && currentDate ? relativeDateLabel(currentDate, todayJst()) : ''}
-          </span>
         </div>
       </div>
 

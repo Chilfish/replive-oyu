@@ -12,6 +12,7 @@ import {
   Menu,
   MenuCheckboxItem,
   MenuItem,
+  MenuLinkItem,
   MenuPopup,
   MenuRadioGroup,
   MenuRadioItem,
@@ -27,6 +28,7 @@ import type { LightboxState, RoomOutletContext } from '~/lib/archive/context'
 import { roomLoader } from '~/lib/archive/loaders'
 import { createMediaTools } from '~/lib/archive/media'
 import { generateSEOMeta } from '~/lib/seo'
+import { cn } from '~/lib/utils'
 import type { Theme } from '~/stores/appConfig'
 import { useAppConfigStore } from '~/stores/appConfig'
 import type { Route } from './+types/room'
@@ -99,6 +101,11 @@ export default function RoomLayout({ loaderData }: Route.ComponentProps) {
 
   const mediaMessages = data.messages.filter((message) => message.type === 'image' || message.type === 'video')
   const base = `/r/${slug ?? room.id}`
+  const tabHref = (to: string) => (to === '' ? base : `${base}/${to}`)
+  const tabActive = (to: string) => {
+    if (to === '') return pathname === base || pathname === `${base}/`
+    return pathname === tabHref(to)
+  }
   const context: RoomOutletContext = {
     room,
     data,
@@ -154,6 +161,20 @@ export default function RoomLayout({ loaderData }: Route.ComponentProps) {
               <EllipsisIcon aria-hidden="true" />
             </MenuTrigger>
             <MenuPopup align="end" sideOffset={6}>
+              {TABS.map((tab) => {
+                const active = tabActive(tab.to)
+                return (
+                  <MenuLinkItem
+                    aria-current={active ? 'page' : undefined}
+                    className={cn('sm:hidden', active ? 'font-medium text-foreground' : 'text-muted-foreground')}
+                    key={tab.label}
+                    render={<Link preventScrollReset to={tabHref(tab.to)} />}
+                  >
+                    {tab.label}
+                  </MenuLinkItem>
+                )
+              })}
+              <MenuSeparator className="sm:hidden" />
               <MenuItem onClick={() => setDateOpen(true)}>
                 <CalendarDaysIcon aria-hidden="true" />
                 跳转日期
@@ -192,16 +213,15 @@ export default function RoomLayout({ loaderData }: Route.ComponentProps) {
           </Menu>
         </div>
 
-        <div className="flex w-full justify-center sm:contents">
+        <div className="hidden w-full justify-center sm:contents">
           <SegmentedControl className="sm:ms-auto">
             {TABS.map((tab) => {
-              const href = tab.to === '' ? base : `${base}/${tab.to}`
-              const active = tab.to === '' ? pathname === base || pathname === `${base}/` : pathname === href
+              const active = tabActive(tab.to)
               return (
                 <SegmentedControlItem
                   aria-current={active ? 'page' : undefined}
                   key={tab.label}
-                  render={<Link preventScrollReset to={href} />}
+                  render={<Link preventScrollReset to={tabHref(tab.to)} />}
                 >
                   {tab.label}
                 </SegmentedControlItem>
