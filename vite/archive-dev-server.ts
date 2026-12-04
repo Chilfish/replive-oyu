@@ -7,7 +7,8 @@ import type { Plugin } from 'vite'
  * dev 模式下的本地归档服务：把 `scripts/data/archive` 按 R2 的目录结构暴露成同源路径，
  * 开发时不需要连线上桶。
  *
- *   /archive/v1/*     → scripts/data/archive/v1/*
+ *   /archive/v2/*     → scripts/data/archive/v2/*
+ *   /archive/v1/*     → scripts/data/archive/v1/*（旧版本，保留对照）
  *   /archive/media/*  → scripts/data/archive/media-public/*
  *
  * `media-originals`（392 MB 母带）不对外暴露。视频支持 Range，便于拖动进度条。
@@ -78,6 +79,8 @@ function serveFile(
 
 export function archiveDevServer(archiveDir: string): Plugin {
   const mounts: Mount[] = [
+    { prefix: '/archive/v2', dir: path.join(archiveDir, 'v2') },
+    // 旧数据集保留挂载，便于对照与回滚；新页面只读 v2。
     { prefix: '/archive/v1', dir: path.join(archiveDir, 'v1') },
     { prefix: '/archive/media', dir: path.join(archiveDir, 'media-public') },
   ]

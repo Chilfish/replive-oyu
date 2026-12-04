@@ -20,7 +20,7 @@ export function getArchiveConfig(): ArchiveConfig | null {
   if (!base) return null
   return {
     base: base.replace(/\/+$/, ''),
-    dataset: env.VITE_DATASET_PATH || 'v1',
+    dataset: env.VITE_DATASET_PATH || 'v2',
     media: env.VITE_PUBLIC_MEDIA || undefined,
   }
 }
