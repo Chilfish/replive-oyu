@@ -5,7 +5,7 @@ import { LoadError } from '~/components/shared/states'
 import { coreLoader } from '~/lib/archive/loaders'
 import type { MediaTools } from '~/lib/archive/media'
 import { createMediaTools } from '~/lib/archive/media'
-import type { Room } from '~/lib/archive/schema'
+import type { Oshi, Room } from '~/lib/archive/schema'
 import { generateSEOMeta, siteConfig } from '~/lib/seo'
 import { dateLabel } from '~/lib/time'
 import type { Route } from './+types/home'
@@ -28,8 +28,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   const lookup = createMediaTools(media)
   const rooms = core.rooms.filter((room) => room.messageCount > 0)
+  const roomsWithOshi = new Set(rooms.map((room) => room.owner?.oshiId).filter(Boolean))
+  // 没有聊天房间但仍有日程或视频的艺人，也单独列出。
+  const extraOshis = core.oshis.filter((oshi) => !roomsWithOshi.has(oshi.id))
 
-  if (!rooms.length) return <LoadError message="归档数据中没有房间。" />
+  if (!rooms.length && !core.oshis.length) return <LoadError message="归档数据中没有房间。" />
 
   return (
     <div className="min-h-svh bg-canvas">
@@ -48,6 +51,19 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             </li>
           ))}
         </ul>
+
+        {extraOshis.length > 0 && (
+          <section className="flex flex-col gap-3">
+            <h2 className="font-medium text-sm">其他艺人</h2>
+            <ul className="flex flex-col gap-3">
+              {extraOshis.map((oshi) => (
+                <li key={oshi.id}>
+                  <OshiCard lookup={lookup} oshi={oshi} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <footer className="mt-auto flex items-center justify-between gap-3 border-t pt-4 text-muted-foreground text-xs">
           <p>非官方存档，内容版权归原作者所有。</p>
@@ -81,9 +97,11 @@ function RoomCard({ room, lookup }: { room: Room; lookup: MediaTools }) {
         />
       </div>
 
-      <p className="text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
-        {room.owner?.bio?.split('\n').filter(Boolean).slice(0, 3).join(' ')}
-      </p>
+      {room.owner?.bio && (
+        <p className="text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
+          {room.owner.bio.split('\n').filter(Boolean).slice(0, 3).join(' ')}
+        </p>
+      )}
 
       <dl className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-muted-foreground">
         <div className="flex items-center gap-1.5">
@@ -105,6 +123,25 @@ function RoomCard({ room, lookup }: { room: Room; lookup: MediaTools }) {
           </div>
         )}
       </dl>
+    </Link>
+  )
+}
+
+function OshiCard({ oshi, lookup }: { oshi: Oshi; lookup: MediaTools }) {
+  return (
+    <Link
+      className="group flex items-center gap-3 rounded-2xl border bg-card p-4 outline-none transition-colors hover:border-foreground/20 focus-visible:ring-2 focus-visible:ring-ring"
+      to={`/oshi/${oshi.id}`}
+    >
+      <UserAvatar className="size-12" lookup={lookup} user={{ ...oshi, avatar: oshi.avatar ?? undefined }} />
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-medium">{oshi.name ?? '艺人'}</p>
+        <p className="text-muted-foreground text-sm">查看日程与直播回顾</p>
+      </div>
+      <ArrowRight
+        aria-hidden="true"
+        className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+      />
     </Link>
   )
 }

@@ -131,9 +131,9 @@ export default function RoomLayout({ loaderData }: Route.ComponentProps) {
     <div className="flex h-svh flex-col bg-canvas">
       <header className="flex shrink-0 items-center gap-2 border-b bg-background/85 px-3 py-2 backdrop-blur supports-backdrop-filter:bg-background/72 sm:px-4">
         <Link
-          aria-label={`返回 ${room.owner?.displayName ?? 'Replive'} 的资料`}
+          aria-label={`查看 ${room.owner?.displayName ?? 'Replive'} 的资料`}
           className="flex min-w-0 items-center gap-2 rounded-lg pe-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          to="/"
+          to={room.owner?.oshiId ? `/oshi/${room.owner.oshiId}` : '/'}
         >
           <UserAvatar className="size-8" lookup={lookup} user={room.owner} />
           <span className="min-w-0">
