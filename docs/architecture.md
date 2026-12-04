@@ -28,6 +28,15 @@
 - 数据不可变，一次会话内 `memo()` 复用同一次请求；跨会话交给 HTTP 缓存。
 - 页面不直接 `fetch`，统一经 `app/lib/archive/client.ts`，返回值是 Zod 校验过的对象。
 
+### 译文
+
+文本消息可在构建期附加 `translation`（简体中文）。译文来源是版本库里的
+`scripts/translations.json`（`messageId → 译文`），`build-dataset.ts` 按 id 合并进
+`messages.json`；文件缺失或某条没有译文时，该字段不写入。
+
+界面默认只显示原文。单条译文在气泡内展开，整屏由房间头菜单的「显示译文」统一控制，
+开关状态存于 `appStore`。
+
 ### 开发期数据源
 
 `vite/archive-dev-server.ts` 是一个 dev-only 的 Vite 插件，把 `scripts/data/archive`
@@ -52,6 +61,7 @@
 | `app/lib/archive/loaders.ts` | `coreLoader` / `roomLoader`，含会话内 memo |
 | `app/lib/archive/rows.ts` | 消息摊平成日期行 + 消息行（纯函数） |
 | `app/lib/archive/stats.ts` | 类型计数、按日/按月聚合（纯函数） |
+| `app/lib/archive/search.ts` | 文本消息字面搜索与命中片段（纯函数） |
 | `app/lib/time.ts` | JST 日期与时间格式化（纯函数） |
 | `app/components/shared/` | 时间线、消息行、媒体查看器、搜索面板、状态页 |
 | `vite/archive-dev-server.ts` | dev-only 本地归档服务（Vite 插件） |
@@ -87,3 +97,9 @@
 - **决策**：统计口径只留在数据文档；页面只展示结果。
 - **理由**：需要脚注才说清的数字说明它不属于这一屏。
 - **后果**：统计页只保留 4 个数字、按月柱状与「消息最多的几天」。
+
+### ADR-006：译文随数据集下发，界面默认只显示原文
+
+- **决策**：译文在构建期合并进 `messages.json`，不做运行时请求；默认隐藏，单条可在气泡内展开，整屏可一次打开。
+- **理由**：译文是静态内容，随消息一起校验与缓存，省掉第二份数据和一次请求；原文优先符合 F16。
+- **后果**：新增或修改译文需要重跑 `build-dataset.ts`，`datasetVersion` 随之变化；未翻译的消息不显示任何译文入口。
