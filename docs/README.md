@@ -6,6 +6,7 @@
 
 | 场景 | 先读 |
 | --- | --- |
+| 部署（R2 上传、CORS、Vercel 环境变量） | [deployment.md](./deployment.md) |
 | 前端架构与数据流 | [architecture.md](./architecture.md) |
 | 文案与界面用词 | [writing-style.md](./writing-style.md) |
 | 数据契约（字段、清洗规则、R2 布局） | [../scripts/docs/handoff/03_data-model.md](../scripts/docs/handoff/03_data-model.md)、[05_delivery.md](../scripts/docs/handoff/05_delivery.md) |

@@ -8,10 +8,10 @@
     "build": "react-router build",
     "preview": "vite preview",
     "typecheck": "react-router typegen && tsc",
-    "lint": "biome lint --cache .",
+    "lint": "biome lint .",
     "format": "biome format --write .",
     "test": "vitest run",
-    "postinstall": "lefthook install"
+    "postinstall": "lefthook install || true"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
