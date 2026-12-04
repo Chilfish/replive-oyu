@@ -5,41 +5,25 @@ interface ThemeProviderProps {
   children: React.ReactNode
 }
 
+/** 把 store 里的主题落到 `<html>` 的 class，系统偏好变化也即时反映。 */
 export function ThemeProvider({ children }: ThemeProviderProps) {
-  const { theme } = useAppConfigStore()
+  const theme = useAppConfigStore((state) => state.theme)
 
   useEffect(() => {
     const root = window.document.documentElement
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
 
-    // 移除之前的主题类
-    root.classList.remove('light', 'dark')
-
-    if (theme === 'system') {
-      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? 'dark'
-        : 'light'
-      root.classList.add(systemTheme)
-    }
-    else {
-      root.classList.add(theme)
-    }
-  }, [theme])
-
-  // 监听系统主题变化
-  useEffect(() => {
-    if (theme !== 'system')
-      return
-
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-
-    const handleChange = () => {
-      const root = window.document.documentElement
+    const apply = () => {
+      const resolved = theme === 'system' ? (media.matches ? 'dark' : 'light') : theme
       root.classList.remove('light', 'dark')
-      root.classList.add(mediaQuery.matches ? 'dark' : 'light')
+      root.classList.add(resolved)
+      root.style.colorScheme = resolved
     }
 
-    mediaQuery.addEventListener('change', handleChange)
-    return () => mediaQuery.removeEventListener('change', handleChange)
+    apply()
+    if (theme !== 'system') return
+    media.addEventListener('change', apply)
+    return () => media.removeEventListener('change', apply)
   }, [theme])
 
   return <>{children}</>
