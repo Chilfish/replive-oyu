@@ -67,6 +67,40 @@ function jstWeekday(date: string): number {
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay()
 }
 
+export interface HourCount {
+  /** 0-23，JST。 */
+  hour: number
+  count: number
+}
+
+/** 按 JST 小时聚合。小时的来源是 `ts`，与 `date` 同一时区。 */
+export function countByHour(messages: Message[]): HourCount[] {
+  const counts = Array.from({ length: 24 }, (_, hour) => ({ hour, count: 0 }))
+  for (const message of messages) {
+    const shifted = new Date(message.ts + 9 * 3600 * 1000)
+    const slot = counts[shifted.getUTCHours()]
+    if (slot) slot.count += 1
+  }
+  return counts
+}
+
+/**
+ * 最长连续有消息的天数。按 `YYYY-MM-DD` 升序比较毫秒差是否为整日，
+ * 不依赖运行时时区；`date` 在构建期已固化为 JST 日期。
+ */
+export function longestStreak(byDate: DateCount[]): number {
+  let longest = 0
+  let current = 0
+  let previous: number | null = null
+  for (const item of byDate) {
+    const time = Date.parse(`${item.date}T00:00:00Z`)
+    current = previous !== null && time - previous === 86_400_000 ? current + 1 : 1
+    if (current > longest) longest = current
+    previous = time
+  }
+  return longest
+}
+
 export interface HeatmapCell {
   date: string
   count: number

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { Message } from './schema'
-import { buildHeatmap, countByDate, countByMonth, countByWeekday, countTypes } from './stats'
+import {
+  buildHeatmap,
+  countByDate,
+  countByHour,
+  countByMonth,
+  countByWeekday,
+  countTypes,
+  longestStreak,
+} from './stats'
 
 function message(id: string, type: Message['type'], date: string): Message {
   return { id, roomId: 'r', senderId: 's', type, createdAt: '', date, ts: 0 }
@@ -102,5 +110,42 @@ describe('buildHeatmap', () => {
     ])
     // 12月 是首次出现，带年份；1月 跨年后同样带年份。
     expect(months.map((month) => month.label)).toEqual(['2512月', '261月'])
+  })
+})
+
+describe('countByHour', () => {
+  it('countByHour_utcTimestamps_bucketByJstHour', () => {
+    // 2025-04-18T13:00Z = 22:00 JST；2025-04-18T14:30Z = 23:30 JST。
+    const counts = countByHour([
+      { ...message('a', 'text', '2025-04-18'), ts: Date.parse('2025-04-18T13:00:00Z') },
+      { ...message('b', 'text', '2025-04-18'), ts: Date.parse('2025-04-18T14:30:00Z') },
+      { ...message('c', 'text', '2025-04-18'), ts: Date.parse('2025-04-18T14:45:00Z') },
+    ])
+    expect(counts).toHaveLength(24)
+    expect(counts[22]?.count).toBe(1)
+    expect(counts[23]?.count).toBe(2)
+  })
+})
+
+describe('longestStreak', () => {
+  it('longestStreak_consecutiveDays_countsLongestRun', () => {
+    const dates = ['2025-05-01', '2025-05-02', '2025-05-03', '2025-05-06', '2025-05-07'].map((date) => ({
+      date,
+      count: 1,
+    }))
+    expect(longestStreak(dates)).toBe(3)
+  })
+
+  it('longestStreak_singleDay_returnsOne', () => {
+    expect(longestStreak([{ date: '2025-05-01', count: 1 }])).toBe(1)
+  })
+
+  it('longestStreak_emptyInput_returnsZero', () => {
+    expect(longestStreak([])).toBe(0)
+  })
+
+  it('longestStreak_monthBoundary_staysContinuous', () => {
+    const dates = ['2025-12-31', '2026-01-01', '2026-01-02'].map((date) => ({ date, count: 1 }))
+    expect(longestStreak(dates)).toBe(3)
   })
 })
