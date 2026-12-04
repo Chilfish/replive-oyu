@@ -1,6 +1,6 @@
-import type { ArchiveCore, RoomData } from './client'
+import type { ArchiveCore, OshiData, RoomData } from './client'
 import { createArchiveClient } from './get-client'
-import type { MediaManifest, Room } from './schema'
+import type { MediaManifest, Oshi, Room, Schedule } from './schema'
 
 export interface CoreLoaderData {
   core: ArchiveCore | null
@@ -11,6 +11,13 @@ export interface CoreLoaderData {
 export interface RoomLoaderData {
   room: Room | null
   data: RoomData | null
+  media: MediaManifest | null
+  error: string | null
+}
+
+export interface OshiLoaderData {
+  oshi: Oshi | null
+  detail: OshiData | null
   media: MediaManifest | null
   error: string | null
 }
@@ -48,6 +55,20 @@ async function loadMedia(): Promise<MediaManifest> {
   return client.loadMedia()
 }
 
+/**
+ * 日程是 v2 才有的可选文件。旧数据集或未上传时返回空数组，
+ * 让时间线与媒体照常可用，不把整页拖进错误态。
+ */
+async function loadSchedules(): Promise<Schedule[]> {
+  const client = createArchiveClient()
+  if (!client) return []
+  try {
+    return await client.loadSchedules()
+  } catch {
+    return []
+  }
+}
+
 /** 媒体清单只请求一次，key 带版本号以便数据集升级后重新拉取。 */
 function mediaOnce(datasetVersion: string): Promise<MediaManifest> {
   return memo(`media:${datasetVersion}`, loadMedia)
@@ -81,5 +102,33 @@ export async function roomLoader(roomId: string): Promise<RoomLoaderData> {
     return { room, data, media, error: null }
   } catch (error) {
     return { room: null, data: null, media: null, error: (error as Error).message }
+  }
+}
+
+/** 艺人页：资料摘要、日程、视频与私信，媒体清单共用。 */
+export async function oshiLoader(oshiId: string): Promise<OshiLoaderData> {
+  try {
+    const core = await memo('core', loadCore)
+    const client = createArchiveClient()
+    if (!client) throw new Error(CONFIG_HINT)
+    const [summary, schedules, videos, prime, media] = await Promise.all([
+      memo(`oshi:${oshiId}`, () => client.loadOshi(oshiId)),
+      memo('schedules', loadSchedules),
+      memo('videos', () => client.loadVideos()),
+      memo('prime', () => client.loadPrime()),
+      mediaOnce(core.manifest.datasetVersion),
+    ])
+    const oshi = core.oshis.find((item) => item.id === oshiId) ?? null
+    if (!oshi) return { oshi: null, detail: null, media, error: `归档中没有艺人 ${oshiId}。` }
+    const detail: OshiData = {
+      summary,
+      schedules: schedules.filter((item) => item.oshiId === oshiId),
+      videos: videos.filter((item) => item.oshiId === oshiId),
+      prime: prime.find((item) => item.oshiId === oshiId) ?? null,
+      roomId: core.rooms.find((item) => item.owner?.oshiId === oshiId)?.id ?? null,
+    }
+    return { oshi, detail, media, error: null }
+  } catch (error) {
+    return { oshi: null, detail: null, media: null, error: (error as Error).message }
   }
 }
