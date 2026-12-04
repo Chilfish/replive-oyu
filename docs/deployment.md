@@ -256,7 +256,7 @@ curl -sI -H "Range: bytes=0-1023" \
 - [ ] 进入房间，时间线、日期跳转、统计页、媒体页可用
 - [ ] 图片能看大图，视频能播放并拖动进度条
 - [ ] Network 没有 CORS 报错；`manifest.json` 第二次刷新不再回源
-- [ ] 深链 `https://replive-oyu.chilfish.top/r/<roomId>/stats` 直接打开正常
+- [ ] 深链 `https://replive-oyu.chilfish.top/r/240y_k/stats` 直接打开正常
 - [ ] 手机 Safari / Chrome 检查滚动与布局
 - [ ] `/about` 的版权与联系说明正确，`public/robots.txt` 与 `app/lib/seo.ts` 的站点地址都是真实域名
 
