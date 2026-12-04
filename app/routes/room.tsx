@@ -1,4 +1,4 @@
-import { EllipsisIcon, Info, LinkIcon, MoonIcon, SearchIcon, SunIcon } from 'lucide-react'
+import { EllipsisIcon, Info, LanguagesIcon, LinkIcon, MoonIcon, SearchIcon, SunIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useSearchParams } from 'react-router'
 import { UserAvatar } from '~/components/shared/media'
@@ -9,6 +9,7 @@ import type { TimelineHandle } from '~/components/shared/timeline'
 import { Button } from '~/components/ui/button'
 import {
   Menu,
+  MenuCheckboxItem,
   MenuItem,
   MenuPopup,
   MenuRadioGroup,
@@ -56,6 +57,8 @@ export default function RoomLayout({ loaderData }: Route.ComponentProps) {
   const lookup = createMediaTools(media)
   const theme = useAppConfigStore((state) => state.theme)
   const setTheme = useAppConfigStore((state) => state.setTheme)
+  const showTranslation = useAppConfigStore((state) => state.showTranslation)
+  const setShowTranslation = useAppConfigStore((state) => state.setShowTranslation)
   const resolvedTheme = useResolvedTheme()
   const isDark = resolvedTheme === 'dark'
 
@@ -181,6 +184,11 @@ export default function RoomLayout({ loaderData }: Route.ComponentProps) {
                 <LinkIcon aria-hidden="true" />
                 复制房间链接
               </MenuItem>
+              <MenuSeparator />
+              <MenuCheckboxItem checked={showTranslation} onCheckedChange={setShowTranslation}>
+                <LanguagesIcon aria-hidden="true" />
+                显示译文
+              </MenuCheckboxItem>
               <MenuSeparator />
               <MenuRadioGroup onValueChange={(value) => setTheme(value as Theme)} value={theme}>
                 {THEMES.map((item) => (

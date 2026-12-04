@@ -73,6 +73,8 @@ export const messageSchema = z.object({
   senderId: z.string(),
   type: z.enum(['text', 'image', 'video', 'unknown']),
   text: z.string().optional(),
+  /** 简体中文译文；缺失表示未翻译，界面不出现译文入口。 */
+  translation: z.string().optional(),
   createdAt: z.string(),
   date: z.string(),
   ts: z.number(),

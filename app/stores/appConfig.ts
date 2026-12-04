@@ -5,21 +5,26 @@ export type Theme = 'light' | 'dark' | 'system'
 
 export interface AppConfigs {
   theme: Theme
+  /** 整屏显示译文；单条展开记在时间线内，不持久化。 */
+  showTranslation: boolean
 }
 
 interface AppConfigState extends AppConfigs {
   setTheme: (theme: Theme) => void
+  setShowTranslation: (show: boolean) => void
 }
 
 export const useAppConfigStore = create<AppConfigState>()(
   persist(
     (set) => ({
       theme: 'system',
+      showTranslation: false,
       setTheme: (theme) => set({ theme }),
+      setShowTranslation: (showTranslation) => set({ showTranslation }),
     }),
     {
       name: 'app-config-store',
-      version: 2,
+      version: 3,
     },
   ),
 )

@@ -12,6 +12,7 @@ import { buildRows, dateAtRow, rowIndexOfDate, rowIndexOfMessage } from '~/lib/a
 import type { DayIndex, Message, User } from '~/lib/archive/schema'
 import { relativeDateLabel, todayJst } from '~/lib/time'
 import { cn } from '~/lib/utils'
+import { useAppConfigStore } from '~/stores/appConfig'
 import { DateSeparator, MessageRow } from './message-row'
 
 interface TimelineProps {
@@ -43,6 +44,16 @@ export function Timeline({ messages, days, userOf, lookup, onOpenLightbox, ref }
   const [highlightId, setHighlightId] = useState<string | null>(null)
   const [currentDate, setCurrentDate] = useState<string | null>(null)
   const [atBottom, setAtBottom] = useState(true)
+  // 整屏开关是默认值，单条点击只覆盖自己；虚拟列表滚回来时状态还在。
+  const showTranslation = useAppConfigStore((state) => state.showTranslation)
+  const [translationOverrides, setTranslationOverrides] = useState<Record<string, boolean>>({})
+
+  const toggleTranslation = useCallback(
+    (messageId: string) => {
+      setTranslationOverrides((prev) => ({ ...prev, [messageId]: !(prev[messageId] ?? showTranslation) }))
+    },
+    [showTranslation],
+  )
 
   const virtualizer = useVirtualizer({
     count: rows.length,
@@ -164,7 +175,9 @@ export function Timeline({ messages, days, userOf, lookup, onOpenLightbox, ref }
                       highlighted={highlightId === row.message.id}
                       lookup={lookup}
                       onOpenLightbox={onOpenLightbox}
+                      onToggleTranslation={toggleTranslation}
                       row={row}
+                      translationOpen={translationOverrides[row.message.id] ?? showTranslation}
                       user={userOf(row.message.senderId)}
                     />
                   )}
