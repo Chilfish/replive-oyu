@@ -92,10 +92,11 @@ cd scripts
 bun pipeline/verify-dataset.ts                     # 计数、唯一性、引用、sha256
 bun pipeline/prepare-publish.ts --prefix archive   # 重新生成上传清单
 bun pipeline/publish-r2.ts --bucket replive-archive --dry-run
-bun pipeline/publish-r2.ts --bucket replive-archive
+bun pipeline/publish-r2.ts --bucket replive-archive --public-base https://data.chilfish.top
 ```
 
 - `prepare-publish` 读磁盘，`publish-r2` 上传前重新核对 `bytes` 与 `sha256`；不一致说明清单过期（数据集重建后没重跑），会直接拒绝上传。
+- 传 `--public-base`（或设环境变量 `R2_PUBLIC_BASE`）时，每个对象上传后按 `Content-Length` 核对远端字节数：wrangler 偶发返回 0 却没落对象，这一步能发现并按对象重试。大文件（视频 mp4）尤其需要。
 - 上传清单覆盖 `media-public` 的全部文件，与数据集版本无关。`media-originals`（母带，495 MB）**不要上传**。
 - 上传是逐对象的 `wrangler r2 object put`，372 个对象意味着 372 次进程调用，首次通常要十几分钟。中断后重跑即可，已存在的对象会被覆盖，不会产生重复。
 - 上传在 `--dry-run` 下只打印命令，可先核对 key 与缓存头。
@@ -152,6 +153,7 @@ wrangler r2 bucket cors list replive-archive
 ```
 
 预览部署在 `*.vercel.app`，与生产域不同源。要预览也能取数，把预览域加进 `origins`。
+本地 dev 想直连线上桶时，把 `http://localhost:9080`、`http://localhost:9081` 也加进去（当前桶已包含这两个）。
 
 改过 CORS 后，已缓存对象不会带新响应头；到控制台 Purge 该主机名的缓存。
 
@@ -257,6 +259,7 @@ bun pipeline/publish-r2.ts --bucket replive-archive
 
 - 前端：Vercel Deployments 里选上一个部署 → Instant Rollback。
 - 数据：把 `VITE_DATASET_PATH` 指回旧版本目录并重新部署；`manifest.json` 只缓存 5 分钟，切换会自然生效。
+- 上传补漏：脚本报成功后仍可抽查 `curl -sI https://data.chilfish.top/archive/media/<key>-720.mp4`；缺对象时重跑 `publish-r2 --no-verify --public-base ...`（只重传全部，幂等）。
 - 下线：Vercel 删除项目；R2 删除 `archive/` 前缀。母带在别处另有备份，不受影响。
 
 ## 8. 排障
@@ -264,7 +267,9 @@ bun pipeline/publish-r2.ts --bucket replive-archive
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
 | 首页提示缺少 `VITE_ARCHIVE_BASE` | 变量未设置，或设置后没重新部署 | 设置变量后 Redeploy |
-| 传完 `publish-r2` 说成功，桶里没有对象 | Wrangler 4 默认写本地 | 确认命令带 `--remote`（脚本已带） |
+| 传完 `publish-r2` 说成功，桶里没有对象 | Wrangler 4 默认写本地 | 确认命令带 `--remote`（脚本已带）；再用 `--public-base` 逐个核对 |
+| 大文件（mp4）报成功但线上 404 | wrangler 返回 0 却未落对象 | 重跑 `publish-r2 --public-base <域>`，脚本会按字节数发现并重试 |
+| dev 下页面 500，日志 `jsxDEV is not a function` | react-router dev 默认 SSR 入口在部分环境下解析到 prod jsx-runtime | `--mode development` 启动，或直接 `bun run build`（预渲染正常） |
 | `manifest.json` 404 | `VITE_ARCHIVE_BASE` 少了 `/archive`，或版本段与桶内不一致 | 改为 `https://<域>/archive`，核对 `VITE_DATASET_PATH` |
 | 控制台 CORS 报错 | 桶没配 CORS，或 `origins` 与站点域不完全一致（协议、端口都算） | 按 3.4 配置，改完 Purge |
 | 数据已更新，页面还是旧的 | `archive/<版本>/*.json` 是 `immutable` | 换新版本目录，或 Purge 该版本路径 |
