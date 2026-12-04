@@ -20,7 +20,7 @@ import { MessageText } from './message-text'
 export function DateSeparator({ date, className }: { date: string; className?: string }) {
   return (
     <div className={cn('flex justify-center py-3', className)}>
-      <span className="rounded-full bg-canvas px-3 py-1 font-medium text-muted-foreground text-xs">
+      <span className="rounded-full bg-card px-3 py-1 font-medium text-muted-foreground text-xs tabular-nums ring-1 ring-border/70">
         {relativeDateLabel(date, todayJst())}
       </span>
     </div>
@@ -58,7 +58,7 @@ export function MessageRow({
       <ContextMenuTrigger
         className={cn(
           'group/msg relative flex gap-3 px-4 transition-colors duration-500',
-          startsSender ? 'pt-3' : 'pt-1',
+          startsBurst ? 'pt-3' : 'pt-1',
           'pb-0',
           highlighted && 'bg-warning/8',
         )}
@@ -83,14 +83,14 @@ export function MessageRow({
           <div className="flex items-end gap-1.5">
             <div
               className={cn(
-                'w-fit max-w-[min(100%,36rem)] rounded-xl rounded-ss-sm bg-card px-3.5 py-2 text-[15px]/[1.65] ring-1 ring-border/70',
+                'w-fit max-w-[min(100%,36rem)] rounded-xl rounded-ss-sm bg-card px-3.5 py-2 text-sm/relaxed ring-1 ring-border/70',
                 'transition-shadow group-hover/msg:ring-border',
               )}
             >
               {message.type === 'text' && message.text && <MessageText text={message.text} />}
               {translation && translationOpen && (
                 <p
-                  className="mt-2 whitespace-pre-wrap border-border/70 border-t pt-2 text-[14px]/[1.65] text-muted-foreground [overflow-wrap:anywhere]"
+                  className="mt-2 whitespace-pre-wrap border-border/70 border-t pt-2 text-sm/relaxed text-muted-foreground [overflow-wrap:anywhere]"
                   lang="zh-CN"
                 >
                   {translation}

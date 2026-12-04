@@ -13,7 +13,6 @@ export default function RoomTimeline(_: Route.ComponentProps) {
 
   return (
     <Timeline
-      days={data.days}
       lookup={lookup}
       messages={data.messages}
       onOpenLightbox={openLightbox}

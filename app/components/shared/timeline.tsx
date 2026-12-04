@@ -1,15 +1,12 @@
-import { ja } from '@daypicker/react/locale/ja'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { ArrowDownIcon, CalendarDaysIcon } from 'lucide-react'
+import { ArrowDownIcon } from 'lucide-react'
 import type { Ref } from 'react'
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Button } from '~/components/ui/button'
-import { Calendar } from '~/components/ui/calendar'
-import { Popover, PopoverPopup, PopoverTrigger } from '~/components/ui/popover'
 import type { LightboxState, MediaLookup } from '~/lib/archive/context'
 import { buildRows, dateAtRow, rowIndexOfDate, rowIndexOfMessage } from '~/lib/archive/rows'
-import type { DayIndex, Message, User } from '~/lib/archive/schema'
+import type { Message, User } from '~/lib/archive/schema'
 import { relativeDateLabel, todayJst } from '~/lib/time'
 import { cn } from '~/lib/utils'
 import { useAppConfigStore } from '~/stores/appConfig'
@@ -17,7 +14,6 @@ import { DateSeparator, MessageRow } from './message-row'
 
 interface TimelineProps {
   messages: Message[]
-  days: DayIndex[]
   userOf: (senderId: string) => User | undefined
   lookup: MediaLookup
   onOpenLightbox: (state: LightboxState) => void
@@ -27,6 +23,7 @@ interface TimelineProps {
 export interface TimelineHandle {
   scrollToMessage: (messageId: string) => void
   scrollToLatest: () => void
+  jumpToDate: (date: string) => void
 }
 
 const ESTIMATE_ROW = 56
@@ -35,10 +32,9 @@ const DATE_ROW = 44
 const NEAR_BOTTOM = 320
 const HIGHLIGHT_MS = 2400
 
-export function Timeline({ messages, days, userOf, lookup, onOpenLightbox, ref }: TimelineProps) {
+export function Timeline({ messages, userOf, lookup, onOpenLightbox, ref }: TimelineProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const rows = useMemo(() => buildRows(messages), [messages])
-  const daySet = useMemo(() => new Set(days.map((day) => day.date)), [days])
   const [params, setParams] = useSearchParams()
   const focusId = params.get('m')
   const [highlightId, setHighlightId] = useState<string | null>(null)
@@ -121,12 +117,19 @@ export function Timeline({ messages, days, userOf, lookup, onOpenLightbox, ref }
       scrollToLatest() {
         if (rows.length) virtualizer.scrollToIndex(rows.length - 1, { align: 'end' })
       },
+      jumpToDate(date: string) {
+        const index = rowIndexOfDate(rows, date)
+        if (index >= 0) virtualizer.scrollToIndex(index, { align: 'start' })
+      },
     }),
     [rows, virtualizer],
   )
 
   const items = virtualizer.getVirtualItems()
   const firstVisible = items[0]?.index ?? 0
+  // 顶部的日期分隔行已经露头时，浮层再显示同一天就是重复，隐藏掉。
+  const firstVisibleKind = rows[firstVisible]?.kind
+  const showDateChip = Boolean(currentDate) && firstVisibleKind !== 'date'
 
   // 顶部日期跟着虚拟列表走，比给日期行做 sticky 更稳定（sticky 会被绝对定位裁掉）。
   useEffect(() => {
@@ -142,11 +145,6 @@ export function Timeline({ messages, days, userOf, lookup, onOpenLightbox, ref }
     element.addEventListener('scroll', onScroll, { passive: true })
     return () => element.removeEventListener('scroll', onScroll)
   }, [])
-
-  function jumpToDate(date: string) {
-    const index = rowIndexOfDate(rows, date)
-    if (index >= 0) virtualizer.scrollToIndex(index, { align: 'start' })
-  }
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col bg-canvas">
@@ -187,88 +185,35 @@ export function Timeline({ messages, days, userOf, lookup, onOpenLightbox, ref }
           </div>
         </div>
 
-        {/* 顶部日期浮层：滚动时回答「这是哪一天」，不参与布局。 */}
+        {/* 顶部日期浮层：日期分隔行滚出视口后回答「这是哪一天」。 */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center pt-3">
           <span
             className={cn(
               'rounded-full border bg-popover/92 px-3 py-1 font-medium text-xs tabular-nums shadow-sm/5 backdrop-blur',
               'transition-opacity duration-200',
-              currentDate ? 'opacity-100' : 'opacity-0',
+              showDateChip ? 'opacity-100' : 'opacity-0',
             )}
           >
-            {currentDate ? relativeDateLabel(currentDate, todayJst()) : ''}
+            {showDateChip && currentDate ? relativeDateLabel(currentDate, todayJst()) : ''}
           </span>
         </div>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-5 z-20 flex items-center justify-between gap-2 px-4">
-        <JumpToDate className="pointer-events-auto" days={days} daySet={daySet} onPick={jumpToDate} />
-
+      <div className="pointer-events-none absolute inset-x-0 bottom-5 z-20 flex justify-end px-4">
         <Button
+          aria-label="回到最新消息"
           className={cn(
             'pointer-events-auto rounded-full shadow-lg/10 transition-[opacity,translate] duration-200',
             atBottom ? 'pointer-events-none translate-y-3 opacity-0' : 'opacity-100',
           )}
           disabled={atBottom}
           onClick={() => virtualizer.scrollToIndex(rows.length - 1, { align: 'end' })}
-          size="sm"
+          size="icon-lg"
           variant="outline"
         >
           <ArrowDownIcon aria-hidden="true" />
-          最新
         </Button>
       </div>
     </div>
-  )
-}
-
-function JumpToDate({
-  days,
-  daySet,
-  onPick,
-  className,
-}: {
-  days: DayIndex[]
-  daySet: Set<string>
-  onPick: (date: string) => void
-  className?: string
-}) {
-  const [open, setOpen] = useState(false)
-  const bounds = useMemo(() => {
-    const dates = days.map((day) => day.date)
-    return {
-      from: dates[0] ? new Date(`${dates[0]}T00:00:00+09:00`) : undefined,
-      to: dates.at(-1) ? new Date(`${dates.at(-1)}T00:00:00+09:00`) : undefined,
-    }
-  }, [days])
-
-  return (
-    <Popover onOpenChange={setOpen} open={open}>
-      <PopoverTrigger
-        render={<Button className={cn('rounded-full shadow-lg/10', className)} size="sm" variant="outline" />}
-      >
-        <CalendarDaysIcon aria-hidden="true" />
-        跳转日期
-      </PopoverTrigger>
-      <PopoverPopup align="start" className="w-auto">
-        <Calendar
-          classNames={{
-            // 只有有消息的日期可选，其余做低对比降权。
-            day_button: 'in-data-disabled:text-muted-foreground/40 in-data-disabled:line-through',
-          }}
-          endMonth={bounds.to}
-          locale={ja}
-          mode="single"
-          onSelect={(date) => {
-            if (!date) return
-            onPick(date.toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' }))
-            setOpen(false)
-          }}
-          disabled={(date) => !daySet.has(date.toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' }))}
-          startMonth={bounds.from}
-          timeZone="Asia/Tokyo"
-        />
-      </PopoverPopup>
-    </Popover>
   )
 }
