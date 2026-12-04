@@ -1,0 +1,13 @@
+# 构建在 Vercel 上执行，以下内容不需要上传
+build
+.vercel
+.commandcode
+temp
+
+# 抓取与清洗产物（数据集、母带、dump、token），体积大且与构建无关
+scripts/data
+
+# 文档与一次性分析脚本
+docs
+scripts/docs
+scripts/tools

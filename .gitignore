@@ -31,3 +31,6 @@ coverage
 temp/
 .vercel/
 .wrangler/state/v3/
+
+.vercel
+.env*.local

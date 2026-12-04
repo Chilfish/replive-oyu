@@ -16,9 +16,11 @@ Vercel  build/client                                 ← 站点域名
 
 | 用途 | 示例值 | 约束 |
 | --- | --- | --- |
-| 站点域名 | `replive.chilfish.top` | Vercel 上绑定，且与 `app/lib/seo.ts` 的 `siteConfig.url` 一致 |
+| 站点域名 | `replive-oyu.chilfish.top` | 在 Vercel 项目上绑定；`app/lib/seo.ts` 的 `siteConfig.url` 应与之同步 |
 | 数据域名 | `data.chilfish.top` | R2 自定义域，必须在同一 Cloudflare 账号的 zone 下 |
 | 桶名 | `replive-archive` | 任意，后续命令保持一致 |
+
+> CORS 的 `origins` 必须写**站点真实访问域**，`replive-oyu.chilfish.top` 与 `replive-oyu.vercel.app` 都要列进去；少写会让浏览器拦截 `<domain>/archive/v2/manifest.json` 的 fetch。
 
 站点与数据分属两个域名时，必须配置 CORS（第 3.4 节）。若把数据反代到站点同源路径下，可以省掉 CORS，但要自己维护一层反代，本文不采用。
 
@@ -136,7 +138,7 @@ wrangler r2 bucket domain add replive-archive \
   "rules": [
     {
       "allowed": {
-        "origins": ["https://replive.chilfish.top"],
+        "origins": ["https://replive-oyu.chilfish.top"],
         "methods": ["GET", "HEAD"],
         "headers": ["*"]
       },
@@ -201,6 +203,30 @@ Project Settings → Environment Variables，Production 与 Preview 都要设置
 
 ### 4.3 路由与缓存头
 
+#### 首次部署（CLI）
+
+项目首次部署用 CLI 走一遍即可，之后交给 Git 集成：
+
+```bash
+cd /i/dev/replive
+
+# 1) 关联到已有项目（会生成 .vercel/ 与 .env.local，均已在 gitignore）
+vercel link --project replive-oyu --scope chilfishes --yes
+
+# 2) 生产环境变量（VITE_* 构建时内联，改完要重新部署）
+printf 'https://data.chilfish.top/archive' | vercel env add VITE_ARCHIVE_BASE production
+printf 'v2' | vercel env add VITE_DATASET_PATH production
+
+# 3) 部署
+vercel deploy --prod --yes
+```
+
+注意事项：
+
+- `.vercelignore` 排除 `scripts/data`（约 650 MB 的 dump/母带/数据集），Vercel 上只做构建，不需要这些产物。
+- 部署出来的是带保护的预览域（Vercel Authentication）；自定义域 `replive-oyu.chilfish.top` 与 `replive-oyu.vercel.app` 才是公开入口。
+- 改完 CORS 后若浏览器仍报 blocked，先确认 `origins` 里是**当前访问域**（`-git-*` 预览域也算独立 origin）。
+
 `vercel.json`：
 
 - `rewrites`：`/(.*)` → `/__spa-fallback.html`。这是 React Router `ssr: false` + `prerender: ['/', '/about']` 的固定产物名，不能改成 `index.html`——`index.html` 只是首页的预渲染结果。
@@ -216,7 +242,7 @@ Project Settings → Environment Variables，Production 与 Preview 都要设置
 curl -sI https://data.chilfish.top/archive/v2/manifest.json
 
 # 跨域头：必须带 Origin 才有响应头
-curl -sI -H "Origin: https://replive.chilfish.top" \
+curl -sI -H "Origin: https://replive-oyu.chilfish.top" \
   https://data.chilfish.top/archive/v2/manifest.json | grep -i access-control
 
 # 视频 Range：拖动进度条依赖 206
@@ -230,9 +256,9 @@ curl -sI -H "Range: bytes=0-1023" \
 - [ ] 进入房间，时间线、日期跳转、统计页、媒体页可用
 - [ ] 图片能看大图，视频能播放并拖动进度条
 - [ ] Network 没有 CORS 报错；`manifest.json` 第二次刷新不再回源
-- [ ] 深链 `https://replive.chilfish.top/r/<roomId>/stats` 直接打开正常
+- [ ] 深链 `https://replive-oyu.chilfish.top/r/<roomId>/stats` 直接打开正常
 - [ ] 手机 Safari / Chrome 检查滚动与布局
-- [ ] `/about` 的版权与联系说明正确，`public/robots.txt` 的 sitemap 地址已换成真实域名
+- [ ] `/about` 的版权与联系说明正确，`public/robots.txt` 与 `app/lib/seo.ts` 的站点地址都是真实域名
 
 ## 6. 更新数据
 

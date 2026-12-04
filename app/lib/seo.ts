@@ -5,7 +5,7 @@ export const siteConfig = {
   name: 'Replive Archive',
   shortName: 'Replive',
   description: '声优 Replive 付费聊天记录的只读归档，非官方存档。',
-  url: 'https://replive.chilfish.top',
+  url: 'https://replive-oyu.chilfish.top',
   ogImage: '/og-image.png',
   twitterHandle: '',
   locale: 'zh_CN',
