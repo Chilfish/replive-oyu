@@ -108,7 +108,7 @@ export const onRequest: PagesFunction<{ ARCHIVE: R2Bucket }> = async ({ params, 
 | 媒体 | 默认只走 HTTP 缓存；「缓存全部图片」把 `media.json` 中 `kind=message-image` 的 `w1600`（或 `w400`）写入 Cache Storage |
 | 离线 | Service Worker 预缓存 app shell + core JSON；房间数据首次访问后再可离线 |
 | 进度 | 「缓存全部图片」按 `bytes` 汇总（`media.json` 已提供），显示 已完成/总量 |
-| 内存 | 1524 条消息直接驻留；不需要分页/窗口淘汰 |
+| 内存 | 1463 条消息直接驻留；不需要分页/窗口淘汰 |
 
 建议的 IndexedDB 结构：
 

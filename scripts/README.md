@@ -35,11 +35,15 @@ bun cli.ts users --from-messages data/messages.json --out data/users.json
 # 5) 全量归档（原始 bin + wire 结构化 + 业务 json + 索引）
 bun tools/dump-all.ts
 
-# 6) 清洗为客户端数据集 + 媒体优化 + R2 发布清单
+# 6) 下载字幕并清洗为客户端数据集 + 媒体优化 + R2 发布清单
+bun pipeline/fetch-subtitles.ts    # data/archive/subtitles.json（视频 id → 纯文本）
 bun pipeline/build-dataset.ts      # data/archive/v2
 bun pipeline/verify-dataset.ts
 bun pipeline/prepare-publish.ts    # data/publish/upload-manifest.json
 ```
+
+`pipeline/` 的顺序：`fetch-subtitles` 与 `fetch-media` 先跑（都要联网），
+再 `optimize-media`、`build-dataset`、`verify-dataset`、`prepare-publish`。
 
 `data/token.json` 也可用环境变量代替：`REPLIVE_TOKEN=...`、`REPLIVE_GUEST_TOKEN=...`。
 
@@ -88,8 +92,9 @@ data/             运行产物（token、json、archive、dump，gitignore）
 
 | 命令 | 作用 |
 | --- | --- |
+| `bun pipeline/fetch-subtitles.ts` | 下载视频 `.vtt`，转成 `data/archive/subtitles.json` 纯文本 |
 | `bun pipeline/build-dataset.ts` | dump → `data/archive/v2` 规范化数据集 |
-| `bun pipeline/verify-dataset.ts` | 数据集完整性校验 |
+| `bun pipeline/verify-dataset.ts` | 数据集完整性校验（含「只呈现艺人」边界） |
 | `bun pipeline/fetch-media.ts` | 下载原始媒体到 `media-originals`（时间敏感） |
 | `bun pipeline/optimize-media.ts` | WebP / 720p 输出到 `media-public` |
 | `bun pipeline/prepare-publish.ts` | 生成 `data/publish/upload-manifest.json` |
@@ -103,3 +108,4 @@ data/             运行产物（token、json、archive、dump，gitignore）
 - access token 只有 1 小时；`data/token.json` 里存了 refresh token，`rpc()` 会自动续期，也可手动 `bun cli.ts token refresh`。
 - `ListMyOshis` 与 `GetMyLanguage` 等个别接口会偶发 `ECONNRESET`，重试或换带参请求。
 - `ListChatMessagesOfJoinedChatRooms` 只能看到当前账号已加入的房间。
+- 视频 mp4 与 gif 走 `vod.replive.com` 签名地址，抓取后即过期（403），只能镜像海报与字幕。
