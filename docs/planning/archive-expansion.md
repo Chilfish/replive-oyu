@@ -15,6 +15,7 @@
 | 我的资料、头像、背景 | 3 个媒体 | 不进数据集 |
 | 付费私信的「我」一侧 | 1 条高尾奏音的欢迎语 | 属于艺人发言，保留；会员信息不出现 |
 | 艺人消息里点名的「Chilfish」 | 10 条 × 14 处 | 构建期替换为「○○さん」占位 |
+| 聊天记录里我发出的 61 条 | — | 时间线只剩艺人的单向发言 |
 
 占位符由 `scripts/pipeline/build-dataset.ts` 的替换表统一处理，原文保留在 dump 与本地
 `translations.json` 不动。替换只作用于艺人消息的 `text` 与译文，不做模糊匹配。
@@ -89,15 +90,15 @@ archive/v2/
 ```
 
 - **站点根切换到 `v2`**：`VITE_DATASET_PATH` 默认值改为 `v2`。不覆盖 `v1`，便于回滚与对照。
-- **日程字段**：`id, oshiId, type, title, platform, note, coverUrl, startAt, endAt, coverKey`。
-  `type` 保留原始整数，前端按 `1 活动 / 2 电视 / 3 直播 / 4 抽选 / 5 贩售 / 6 纪念日 / 8 其他` 映射，
+- **日程字段**：`id, oshiId, type, title, platform, note, coverUrl, startAt, endAt, estimated`。
+  `type` 保留原始整数，前端按 `1 活动 / 2 电视 / 3 直播 / 4 票务 / 5 贩售 / 6 纪念日 / 8 其他` 映射，
   映射表放 `app/lib/archive/schedule.ts`，未识别的类型显示为「其他」。
 - **外推标记**：`startAt` 晚于 dump 时间（`2026-11-29T10:03:13Z`）的日程在构建期写 `estimated: true`。
-  前端把它标成「预定」，不和已发生的活动混排权重。
-- **视频字段**：`id, oshiId, title?`（原始数据无标题，用发布日期生成）、`durationMs, publishedAt,
-  shareUrl, posterKey, subtitle: { text }`。不再保存 mp4/gif 原始地址（已失效，留着会误导）。
-- **私信**：付费消息归入 `rooms/<oshiId>/messages.json` 之外的 `messages.json` 顶层字段
-  `primeMessages`，按 `oshiId` 分组；界面只显示艺人说的话，不显示会员身份。
+  界面只展示未来 30 天与往期，更远的条目留在数据里。
+- **视频字段**：`id, oshiId, publishedAt, durationMs, shareUrl, posterUrl, subtitleUrl, subtitleText`。
+  不保存 mp4/gif 原始地址（已失效，留着会误导）。界面按 JST 日期把分段归并成场次。
+- **私信**：付费消息单独写到 `prime.json`，按 `oshiId` 分组为 `{ oshiId, messages }`；
+  界面只显示艺人说的话，不显示会员身份。
 
 ### 4.2 媒体清单
 
@@ -112,13 +113,16 @@ archive/v2/
 
 | 路由 | 回答的问题 | 结构 |
 | --- | --- | --- |
-| `/` | 这份归档里有什么 | 房间卡片 + 艺人卡片 + 归档范围一行 |
-| `/r/:roomId` | 她说过什么 | 现有时间线，`?d=` 深链补上 |
-| `/r/:roomId/stats` | 她的活跃节奏 | 4 个数字改为总消息/活跃天数/最长连续/媒体数；删「消息最多的几天」；新增发言时段（JST 小时）；保留热力图与星期分布 |
+| `/` | 这份归档里有什么 | 房间卡片 + 没有房间的艺人卡片 |
+| `/r/:roomId` | 她说过什么 | 现有时间线 |
+| `/r/:roomId/stats` | 她的活跃节奏 | 4 个数字：总消息/活跃天数/最长连续/媒体数；发言时段（JST 小时）；活跃日历；每月条数；星期分布 |
 | `/r/:roomId/media` | 她发过哪些图 | 现有画廊 |
-| `/r/:roomId/schedule` | 她都在忙什么 | 按月分组的日程列表，类型筛选写 URL |
-| `/oshi/:oshiId` | 她是谁 | 资料、粉丝数、追随按钮、直播视频、私信入口 |
+| `/oshi/:oshiId` | 这份归档里关于她有哪些内容 | 资料、聊天记录与日程入口、未来 30 天的前几条安排、直播回顾场次、关注后收到的消息 |
+| `/oshi/:oshiId/schedule` | 她最近在忙什么、过去做过什么 | 「未来 30 天」与「往期」两段；往期按月选，类型筛选写 URL |
 | `/about` | 归档从哪里来 | 补数据集版本、抓取时间、dump 标识、计数、媒体体积 |
+
+日程挂在艺人下而非房间下：高尾奏音没有聊天房间，仍有 703 条日程与 30 段直播回放。
+资料页不显示粉丝数之外的个人统计，也不复制日程页的完整列表。
 
 新增页面遵守信息预算：每屏一个主问题，日程页不重复时间线的内容，资料页不重复统计页的数字。
 
@@ -134,9 +138,10 @@ archive/v2/
 - `bun pipeline/verify-dataset.ts` 通过，且新增检查：
   - 消息 `senderId` 全部属于 `oshis.json` 对应的艺人；
   - `messages.json` 里不存在账号 `3c6f015c-a221-49a2-88aa-b9d03460c641` 的任何痕迹；
-  - 艺人消息文本不含「Chilfish」；
-  - 每条日程的 `coverKey` 若存在，必在 `media.json` 里；
-  - 每条视频都有 `posterKey` 与 `subtitle.text`。
+  - 艺人消息文本与译文不含「Chilfish」；
+  - 每条日程的 `coverUrl` 若存在，必在 `media.json` 里；
+  - 每条视频都有 `posterUrl` 与 `subtitleText`；
+  - 付费私信的发送者是艺人。
 - 三档宽度（360 / 768 / 1440）无横向溢出。
-- 日程页筛选写进 URL，刷新后保持。
+- 日程页的类型与月份筛选写进 URL，刷新后保持。
 - `bun run typecheck`、`bun run lint`、`bun run test` 全绿。

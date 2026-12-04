@@ -5,6 +5,10 @@
 静态站点。构建期预渲染 `/` 与 `/about`，其余路径由 `build/client/__spa-fallback.html` 承接。
 运行时没有服务器、数据库与鉴权，页面所需数据全部由浏览器从 R2 拉取。
 
+站点面向公众，只收录艺人一侧的内容：账号本人的消息、资料与媒体一律不进数据集，
+艺人原文里出现的账号昵称在构建期替换为占位符 `○○さん`。边界由
+`scripts/pipeline/verify-dataset.ts` 校验，详见 `docs/planning/archive-expansion.md`。
+
 ## 数据流
 
 ```
@@ -65,13 +69,30 @@
 | --- | --- |
 | `app/lib/archive/schema.ts` | Zod schema 与推导类型，镜像数据契约 |
 | `app/lib/archive/client.ts` | URL 拼接、取数、校验、媒体路径解析 |
-| `app/lib/archive/loaders.ts` | `coreLoader` / `roomLoader`，含会话内 memo |
+| `app/lib/archive/loaders.ts` | `coreLoader` / `roomLoader` / `oshiLoader`，含会话内 memo |
 | `app/lib/archive/rows.ts` | 消息摊平成日期行 + 消息行（纯函数） |
-| `app/lib/archive/stats.ts` | 类型计数、按日/按月聚合（纯函数） |
+| `app/lib/archive/stats.ts` | 类型计数、按日/按月/按小时聚合（纯函数） |
 | `app/lib/archive/search.ts` | 文本消息字面搜索与命中片段（纯函数） |
+| `app/lib/archive/schedule.ts` | 日程类型映射、近期/往期切分、月份分组（纯函数） |
+| `app/lib/archive/video.ts` | 直播分段按 JST 日期归并为场次（纯函数） |
 | `app/lib/time.ts` | JST 日期与时间格式化（纯函数） |
-| `app/components/shared/` | 时间线、消息行、媒体查看器、搜索面板、状态页 |
+| `app/components/shared/` | 时间线、消息行、媒体查看器、搜索面板、日程列表、状态页 |
 | `vite/archive-dev-server.ts` | dev-only 本地归档服务（Vite 插件） |
+
+## 路由
+
+| 路由 | 回答的问题 |
+| --- | --- |
+| `/` | 这份归档里有什么 |
+| `/r/:roomId` | 她说过什么（时间线） |
+| `/r/:roomId/stats` | 她的活跃节奏 |
+| `/r/:roomId/media` | 她发过哪些图 |
+| `/oshi/:oshiId` | 这份归档里关于她有哪些内容 |
+| `/oshi/:oshiId/schedule` | 她最近在忙什么、过去做过什么 |
+| `/about` | 归档从哪里来 |
+
+聊天是房间级，日程与直播回放是艺人级：没有聊天房间的艺人（高尾奏音）
+同样有资料页与日程页。
 
 ## 关键决策
 
@@ -103,10 +124,22 @@
 
 - **决策**：统计口径只留在数据文档；页面只展示结果。
 - **理由**：需要脚注才说清的数字说明它不属于这一屏。
-- **后果**：统计页只保留 4 个数字、按月柱状与「消息最多的几天」。
+- **后果**：统计页保留 4 个数字、活跃日历、发言时段、每月条数与星期分布；顶部不再写「按 JST」。日程页只显示「30 天内 N 条」，不解释推算规则。
 
 ### ADR-006：译文随数据集下发，界面默认只显示原文
 
 - **决策**：译文在构建期合并进 `messages.json`，不做运行时请求；默认隐藏，单条可在气泡内展开，整屏可一次打开。
 - **理由**：译文是静态内容，随消息一起校验与缓存，省掉第二份数据和一次请求；原文优先符合 F16。
 - **后果**：新增或修改译文需要重跑 `build-dataset.ts`，`datasetVersion` 随之变化；未翻译的消息不显示任何译文入口。
+
+### ADR-007：日程按艺人组织，界面只展示「近期 30 天 + 往期按月」
+
+- **决策**：日程挂在 `/oshi/:oshiId` 下，不挂在房间下；页面切成「未来 30 天」与「往期（按月选）」两段。
+- **理由**：日程属于艺人而非聊天房间，高尾奏音没有聊天房间但也有 703 条日程。原始数据覆盖 2019–2032，其中 1256 条晚于抓取时点，是周更节目的外推，不能当作事实展示。
+- **后果**：`schedules.json` 保留全量并带 `estimated` 标记；界面按 `now` 切分（`splitSchedules`），更远的条目只在数据里。往期一次只渲染一个月，避免两年的日程堆一屏。
+
+### ADR-008：直播回放按场次归并，只保留海报与字幕
+
+- **决策**：`videos.json` 的 30 段短视频在界面按 JST 录制日归并成 4 场（`groupVideosBySession`），弹层展示整场字幕。
+- **理由**：平台把一次直播拆成多段上传，逐段列出会让同一天的十几张海报铺满列表；mp4 签名已失效（403），可留存的是海报与字幕。
+- **后果**：场次由客户端按 `publishedAt` 聚合，数据文件结构不变；新增视频自动进入对应场次。
