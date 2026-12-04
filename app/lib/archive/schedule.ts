@@ -86,6 +86,56 @@ export function hasContent(schedule: Schedule): boolean {
   return Boolean(schedule.title || schedule.note || schedule.platform)
 }
 
+/**
+ * 「近期」的窗口。更远的日程来自周更推算，页面上只展示即将发生的这一段，
+ * 按艺人页面与活动页共用同一个窗口。
+ */
+export const UPCOMING_DAYS = 30
+
+export interface ScheduleSplit {
+  /** 未来 `horizonDays` 天内，升序。 */
+  upcoming: Schedule[]
+  /** 已经发生，保持传入顺序。 */
+  past: Schedule[]
+  /** 窗口之外，不进界面。 */
+  later: Schedule[]
+}
+
+/** 以 `nowMs` 为界把日程切成三段。`startAt` 等于此刻算过去。 */
+export function splitSchedules(schedules: Schedule[], nowMs: number, horizonDays = UPCOMING_DAYS): ScheduleSplit {
+  const horizon = nowMs + horizonDays * 86_400_000
+  const split: ScheduleSplit = { upcoming: [], past: [], later: [] }
+  for (const item of schedules) {
+    const ts = Date.parse(item.startAt)
+    if (ts <= nowMs) split.past.push(item)
+    else if (ts <= horizon) split.upcoming.push(item)
+    else split.later.push(item)
+  }
+  return split
+}
+
+export interface MonthOption {
+  /** `YYYY-MM`，JST。 */
+  month: string
+  label: string
+  count: number
+}
+
+/**
+ * 往期按月份浏览：一次只渲染一个月，避免把两年的日程堆一屏。
+ * 返回最近月份在前，供选择控件直接使用。
+ */
+export function monthOptions(schedules: Schedule[]): MonthOption[] {
+  const counts = new Map<string, number>()
+  for (const item of schedules) {
+    const month = jstMonth(item.startAt)
+    counts.set(month, (counts.get(month) ?? 0) + 1)
+  }
+  return [...counts.entries()]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([month, count]) => ({ month, label: monthLabel(month), count }))
+}
+
 /** 统计每个筛选类型下的条目数，供控件显示。 */
 export function countByKind(schedules: Schedule[]): Record<ScheduleFilter, number> {
   const counts = { all: schedules.length } as Record<ScheduleFilter, number>

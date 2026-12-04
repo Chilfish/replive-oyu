@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { countByKind, filterSchedules, groupByMonth, hasContent, jstMonth, scheduleKind } from './schedule'
+import {
+  countByKind,
+  filterSchedules,
+  groupByMonth,
+  hasContent,
+  jstMonth,
+  monthOptions,
+  scheduleKind,
+  splitSchedules,
+} from './schedule'
 import type { Schedule } from './schema'
 
 function schedule(id: string, type: number, startAt: string, title = '标题'): Schedule {
@@ -72,6 +81,51 @@ describe('countByKind', () => {
     expect(counts.stream).toBe(2)
     expect(counts.other).toBe(1)
     expect(counts.anniversary).toBe(0)
+  })
+})
+
+describe('splitSchedules', () => {
+  const NOW = Date.parse('2026-12-04T00:00:00.000Z')
+
+  it('splitSchedules_threeBuckets_respectBoundaries', () => {
+    const split = splitSchedules(
+      [
+        schedule('past', 1, '2026-12-03T00:00:00.000Z'),
+        schedule('today', 1, '2026-12-04T00:00:00.000Z'),
+        schedule('soon', 1, '2026-12-20T00:00:00.000Z'),
+        schedule('edge', 1, '2027-01-03T00:00:00.000Z'),
+        schedule('far', 1, '2027-06-01T00:00:00.000Z'),
+      ],
+      NOW,
+      30,
+    )
+    expect(split.past.map((item) => item.id)).toEqual(['past', 'today'])
+    expect(split.upcoming.map((item) => item.id)).toEqual(['soon', 'edge'])
+    expect(split.later.map((item) => item.id)).toEqual(['far'])
+  })
+
+  it('splitSchedules_horizonDays_widensUpcoming', () => {
+    const list = [schedule('a', 1, '2027-01-20T00:00:00.000Z')]
+    expect(splitSchedules(list, NOW, 30).upcoming).toHaveLength(0)
+    expect(splitSchedules(list, NOW, 60).upcoming).toHaveLength(1)
+  })
+})
+
+describe('monthOptions', () => {
+  it('monthOptions_countsByJstMonth_newestFirst', () => {
+    const options = monthOptions([
+      schedule('a', 1, '2026-04-01T00:00:00.000Z'),
+      schedule('b', 1, '2026-04-20T00:00:00.000Z'),
+      schedule('c', 1, '2026-05-02T00:00:00.000Z'),
+    ])
+    expect(options.map((item) => item.month)).toEqual(['2026-05', '2026-04'])
+    expect(options[1]).toEqual({ month: '2026-04', label: '2026年4月', count: 2 })
+  })
+
+  it('monthOptions_utcLastDay_belongsToNextJstMonth', () => {
+    // 2026-04-30T15:30Z = JST 5月1日
+    const options = monthOptions([schedule('a', 1, '2026-04-30T15:30:00.000Z')])
+    expect(options[0]?.month).toBe('2026-05')
   })
 })
 
