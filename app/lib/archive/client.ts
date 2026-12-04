@@ -1,13 +1,31 @@
 import { z } from 'zod'
-import type { DayIndex, Manifest, MediaEntry, MediaManifest, MediaVariant, Message, Oshi, Room, User } from './schema'
+import type {
+  DayIndex,
+  Manifest,
+  MediaEntry,
+  MediaManifest,
+  MediaVariant,
+  Message,
+  Oshi,
+  OshiSummary,
+  PrimeBucket,
+  Room,
+  Schedule,
+  User,
+  Video,
+} from './schema'
 import {
   daySchema,
   manifestSchema,
   mediaManifestSchema,
   messageSchema,
   oshiSchema,
+  oshiSummarySchema,
+  primeBucketSchema,
   roomSchema,
+  scheduleSchema,
   userSchema,
+  videoSchema,
 } from './schema'
 
 export interface ArchiveUrls {
@@ -29,6 +47,16 @@ export interface ArchiveCore {
 export interface RoomData {
   messages: Message[]
   days: DayIndex[]
+}
+
+/** 艺人的独立数据：日程、视频、私信与资料摘要。 */
+export interface OshiData {
+  summary: OshiSummary
+  schedules: Schedule[]
+  videos: Video[]
+  prime: PrimeBucket | null
+  /** 该艺人的聊天房间；没有房间时为 null。 */
+  roomId: string | null
 }
 
 function join(...parts: string[]): string {
@@ -89,6 +117,23 @@ export class ArchiveClient {
 
   async loadMedia(): Promise<MediaManifest> {
     return fetchJson(this.datasetUrl('media.json'), mediaManifestSchema, 'force-cache')
+  }
+
+  /** 日程与视频是全局文件，按 oshiId 在客户端过滤，避免 N 次请求。 */
+  async loadSchedules(): Promise<Schedule[]> {
+    return fetchJson(this.datasetUrl('schedules.json'), z.array(scheduleSchema), 'force-cache')
+  }
+
+  async loadVideos(): Promise<Video[]> {
+    return fetchJson(this.datasetUrl('videos.json'), z.array(videoSchema), 'force-cache')
+  }
+
+  async loadPrime(): Promise<PrimeBucket[]> {
+    return fetchJson(this.datasetUrl('prime.json'), z.array(primeBucketSchema), 'force-cache')
+  }
+
+  async loadOshi(oshiId: string): Promise<OshiSummary> {
+    return fetchJson(this.datasetUrl(`oshis/${oshiId}.json`), oshiSummarySchema, 'force-cache')
   }
 
   /** 原始 URL + 变体 → 公开地址。variants.path 带 `media/` 前缀，mediaBase 已含该段。 */
