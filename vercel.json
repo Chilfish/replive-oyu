@@ -1,15 +1,11 @@
 {
   "buildCommand": "bun run build",
   "outputDirectory": "build/client",
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/__spa-fallback.html" }
-  ],
+  "rewrites": [{ "source": "/(.*)", "destination": "/__spa-fallback.html" }],
   "headers": [
     {
       "source": "/assets/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
-      ]
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     }
   ]
 }

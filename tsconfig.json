@@ -31,11 +31,5 @@
     "**/.client/**/*.tsx",
     ".react-router/types/**/*"
   ],
-  "exclude": [
-    "**/*.spec.ts",
-    "**/*.spec.tsx",
-    "temp/**",
-    "scripts/**",
-    "build/**"
-  ]
+  "exclude": ["**/*.spec.ts", "**/*.spec.tsx", "temp/**", "scripts/**", "build/**"]
 }

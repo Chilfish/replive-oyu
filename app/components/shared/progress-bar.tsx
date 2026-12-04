@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigation } from 'react-router'
 import { useSpinDelay } from 'spin-delay'
-import { cn } from '~/lib/utils'
 import { Spinner } from '~/components/ui/spinner'
+import { cn } from '~/lib/utils'
 
 interface ProgressBarProps {
   showSpinner?: boolean
@@ -23,17 +23,13 @@ function ProgressBar({ showSpinner = false }: ProgressBarProps) {
   }
 
   useEffect(() => {
-    if (!ref.current)
-      return
+    if (!ref.current) return
 
     if (!delayedPending) {
-      const animationPromises = ref.current
-        .getAnimations()
-        .map(({ finished }) => finished)
+      const animationPromises = ref.current.getAnimations().map(({ finished }) => finished)
 
       Promise.allSettled(animationPromises).then(() => {
-        if (!delayedPending)
-          setAnimationComplete(true)
+        if (!delayedPending) setAnimationComplete(true)
       })
     }
   }, [delayedPending])
@@ -49,10 +45,7 @@ function ProgressBar({ showSpinner = false }: ProgressBarProps) {
         ref={ref}
         className={cn(
           'h-full w-0 bg-primary duration-500 ease-in-out',
-          transition.state === 'idle'
-          && (animationComplete
-            ? 'transition-none'
-            : 'w-full opacity-0 transition-all'),
+          transition.state === 'idle' && (animationComplete ? 'transition-none' : 'w-full opacity-0 transition-all'),
           delayedPending && transition.state === 'submitting' && 'w-5/12',
           delayedPending && transition.state === 'loading' && 'w-8/12',
         )}

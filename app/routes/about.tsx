@@ -1,6 +1,6 @@
-import type { Route } from './+types/about'
 import { Link } from 'react-router'
 import { generateSEOMeta, siteConfig } from '~/lib/seo'
+import type { Route } from './+types/about'
 
 export function meta(_: Route.MetaArgs) {
   return generateSEOMeta({ title: '关于归档', noIndex: true })
@@ -32,7 +32,9 @@ export default function About(_: Route.ComponentProps) {
         </p>
       </section>
 
-      <Link className="text-sm underline underline-offset-2" to="/">返回首页</Link>
+      <Link className="text-sm underline underline-offset-2" to="/">
+        返回首页
+      </Link>
       <p className="mt-auto text-muted-foreground text-xs">{siteConfig.name}</p>
     </main>
   )

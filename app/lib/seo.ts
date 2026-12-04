@@ -18,8 +18,7 @@ export const TITLE_MAX_LENGTH = 60
 
 /** 把页面标题收在 `maxLength` 以内，超出时以省略号结尾，优先在词边界断开。 */
 export function truncateTitle(title: string, maxLength = TITLE_MAX_LENGTH): string {
-  if (title.length <= maxLength)
-    return title
+  if (title.length <= maxLength) return title
 
   const head = title.slice(0, maxLength - 1)
   const boundary = Math.max(
@@ -30,15 +29,12 @@ export function truncateTitle(title: string, maxLength = TITLE_MAX_LENGTH): stri
     head.lastIndexOf('，'),
   )
 
-  return `${(boundary > maxLength / 2
-    ? head.slice(0, boundary)
-    : head).trimEnd()}…`
+  return `${(boundary > maxLength / 2 ? head.slice(0, boundary) : head).trimEnd()}…`
 }
 
 /** 生成标准的页面标题（"页面名 — 站点名"），并收在 `TITLE_MAX_LENGTH` 内。 */
 export function generateTitle(pageTitle?: string): string {
-  if (!pageTitle)
-    return siteConfig.name
+  if (!pageTitle) return siteConfig.name
   return truncateTitle(`${pageTitle} — ${siteConfig.name}`)
 }
 
@@ -83,10 +79,8 @@ export function generateSEOMeta(input: SEOMetaInput = {}): MetaDescriptor[] {
     { name: 'robots', content: noIndex ? 'noindex, nofollow' : 'index, follow' },
   ]
 
-  if (canonical)
-    meta.push({ tagName: 'link', rel: 'canonical', href: pageUrl } satisfies MetaDescriptor)
-  if (jsonLd)
-    meta.push({ 'script:ld+json': jsonLd } satisfies MetaDescriptor)
+  if (canonical) meta.push({ tagName: 'link', rel: 'canonical', href: pageUrl } satisfies MetaDescriptor)
+  if (jsonLd) meta.push({ 'script:ld+json': jsonLd } satisfies MetaDescriptor)
 
   return meta
 }

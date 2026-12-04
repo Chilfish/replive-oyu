@@ -1,17 +1,9 @@
+import { Avatar, AvatarFallback, AvatarImage } from '~/components/ui/avatar'
 import type { MediaLookup } from '~/lib/archive/context'
 import type { User } from '~/lib/archive/schema'
-import { Avatar, AvatarFallback, AvatarImage } from '~/components/ui/avatar'
 import { cn } from '~/lib/utils'
 
-export function UserAvatar({
-  user,
-  lookup,
-  className,
-}: {
-  user?: User
-  lookup: MediaLookup
-  className?: string
-}) {
+export function UserAvatar({ user, lookup, className }: { user?: User; lookup: MediaLookup; className?: string }) {
   const name = user?.displayName ?? user?.username ?? '未知'
   const image = lookup.src(lookup.entryOf(user?.avatar), 'w256') ?? user?.avatar
   return (
@@ -42,18 +34,18 @@ export function MediaThumb({
 }) {
   const src = src400 ?? src1600
   const aspectRatio = `${width ?? 4} / ${height ?? 3}`
-  const inner = src
-    ? (
-        <img
-          alt={alt}
-          className="size-full object-cover"
-          decoding="async"
-          loading="lazy"
-          src={src}
-          srcSet={src400 && src1600 ? `${src400} 400w, ${src1600} 1600w` : undefined}
-        />
-      )
-    : <span className="flex size-full items-center justify-center text-muted-foreground text-xs">媒体已失效</span>
+  const inner = src ? (
+    <img
+      alt={alt}
+      className="size-full object-cover"
+      decoding="async"
+      loading="lazy"
+      src={src}
+      srcSet={src400 && src1600 ? `${src400} 400w, ${src1600} 1600w` : undefined}
+    />
+  ) : (
+    <span className="flex size-full items-center justify-center text-muted-foreground text-xs">媒体已失效</span>
+  )
 
   if (!onClick) {
     return (

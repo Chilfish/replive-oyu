@@ -1,7 +1,7 @@
-import type { Plugin } from 'vite'
 import * as fs from 'node:fs'
-import * as path from 'node:path'
 import type { IncomingMessage } from 'node:http'
+import * as path from 'node:path'
+import type { Plugin } from 'vite'
 
 /**
  * dev 模式下的本地归档服务：把 `scripts/data/archive` 按 R2 的目录结构暴露成同源路径，
@@ -28,13 +28,11 @@ interface Mount {
   dir: string
 }
 
-function resolveTarget(pathname: string, mounts: Mount[]): { file: string, cacheControl: string } | null {
+function resolveTarget(pathname: string, mounts: Mount[]): { file: string; cacheControl: string } | null {
   for (const mount of mounts) {
-    if (!pathname.startsWith(`${mount.prefix}/`))
-      continue
+    if (!pathname.startsWith(`${mount.prefix}/`)) continue
     const relative = decodeURIComponent(pathname.slice(mount.prefix.length + 1))
-    if (!relative || relative.includes('..'))
-      return null
+    if (!relative || relative.includes('..')) return null
     return {
       file: path.join(mount.dir, relative),
       // manifest 是唯一需要开发期热更新的入口，其余给短缓存即可
@@ -44,7 +42,12 @@ function resolveTarget(pathname: string, mounts: Mount[]): { file: string, cache
   return null
 }
 
-function serveFile(req: IncomingMessage, res: import('node:http').ServerResponse, file: string, cacheControl: string): void {
+function serveFile(
+  req: IncomingMessage,
+  res: import('node:http').ServerResponse,
+  file: string,
+  cacheControl: string,
+): void {
   const type = CONTENT_TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream'
   const size = fs.statSync(file).size
   res.setHeader('Content-Type', type)
@@ -83,10 +86,10 @@ export function archiveDevServer(archiveDir: string): Plugin {
     name: 'replive-archive-dev-server',
     apply: 'serve',
     configureServer(server) {
-      const missing = mounts.filter(mount => !fs.existsSync(mount.dir))
+      const missing = mounts.filter((mount) => !fs.existsSync(mount.dir))
       if (missing.length) {
         server.config.logger.warn(
-          `[archive] 缺少目录 ${missing.map(mount => path.relative(process.cwd(), mount.dir)).join('、')}，先跑 bun pipeline/build-dataset.ts`,
+          `[archive] 缺少目录 ${missing.map((mount) => path.relative(process.cwd(), mount.dir)).join('、')}，先跑 bun pipeline/build-dataset.ts`,
         )
       }
 
@@ -98,9 +101,10 @@ export function archiveDevServer(archiveDir: string): Plugin {
           return
         }
 
-        const file = fs.existsSync(target.file) && fs.statSync(target.file).isDirectory()
-          ? path.join(target.file, 'index.json')
-          : target.file
+        const file =
+          fs.existsSync(target.file) && fs.statSync(target.file).isDirectory()
+            ? path.join(target.file, 'index.json')
+            : target.file
 
         if (!fs.existsSync(file)) {
           res.statusCode = 404

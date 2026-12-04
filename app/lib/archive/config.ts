@@ -17,8 +17,7 @@ function devBase(): string {
 export function getArchiveConfig(): ArchiveConfig | null {
   const env = import.meta.env
   const base = env.VITE_ARCHIVE_BASE || (import.meta.env.DEV ? devBase() : '')
-  if (!base)
-    return null
+  if (!base) return null
   return {
     base: base.replace(/\/+$/, ''),
     dataset: env.VITE_DATASET_PATH || 'v1',

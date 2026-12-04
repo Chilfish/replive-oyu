@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { DayIndex, Manifest, MediaEntry, MediaManifest, MediaVariant, Message, Oshi, Room, User } from './schema'
 import {
   daySchema,
   manifestSchema,
@@ -8,7 +9,6 @@ import {
   roomSchema,
   userSchema,
 } from './schema'
-import type { DayIndex, Manifest, MediaEntry, MediaManifest, MediaVariant, Message, Oshi, Room, User } from './schema'
 
 export interface ArchiveUrls {
   /** 数据集根，如 `https://data.example.com/archive` */
@@ -40,8 +40,7 @@ function join(...parts: string[]): string {
 
 async function fetchJson<T>(url: string, schema: z.ZodType<T>, cache: RequestCache): Promise<T> {
   const response = await fetch(url, { cache })
-  if (!response.ok)
-    throw new Error(`${url} 返回 HTTP ${response.status}`)
+  if (!response.ok) throw new Error(`${url} 返回 HTTP ${response.status}`)
   const parsed = schema.safeParse(await response.json())
   if (!parsed.success) {
     const issue = parsed.error.issues[0]
@@ -101,5 +100,5 @@ export class ArchiveClient {
 
 /** 按原始 URL 建立索引，客户端凭消息里的 URL 找 variants。 */
 export function indexMedia(manifest: MediaManifest | null): Map<string, MediaEntry> {
-  return new Map((manifest?.entries ?? []).map(entry => [entry.url, entry]))
+  return new Map((manifest?.entries ?? []).map((entry) => [entry.url, entry]))
 }

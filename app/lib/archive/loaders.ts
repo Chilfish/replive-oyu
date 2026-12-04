@@ -25,8 +25,7 @@ const pending = new Map<string, Promise<unknown>>()
 
 function memo<T>(key: string, load: () => Promise<T>): Promise<T> {
   const existing = pending.get(key) as Promise<T> | undefined
-  if (existing)
-    return existing
+  if (existing) return existing
   const promise = load()
   promise.catch(() => pending.delete(key))
   pending.set(key, promise)
@@ -39,15 +38,13 @@ export function resetArchiveCache(): void {
 
 async function loadCore(): Promise<ArchiveCore> {
   const client = createArchiveClient()
-  if (!client)
-    throw new Error(CONFIG_HINT)
+  if (!client) throw new Error(CONFIG_HINT)
   return client.loadCore()
 }
 
 async function loadMedia(): Promise<MediaManifest> {
   const client = createArchiveClient()
-  if (!client)
-    throw new Error(CONFIG_HINT)
+  if (!client) throw new Error(CONFIG_HINT)
   return client.loadMedia()
 }
 
@@ -62,8 +59,7 @@ export async function coreLoader(): Promise<CoreLoaderData> {
     const core = await memo('core', loadCore)
     const media = await mediaOnce(core.manifest.datasetVersion)
     return { core, media, error: null }
-  }
-  catch (error) {
+  } catch (error) {
     return { core: null, media: null, error: (error as Error).message }
   }
 }
@@ -75,18 +71,15 @@ export async function roomLoader(roomId: string): Promise<RoomLoaderData> {
     const [data, media] = await Promise.all([
       memo(`room:${roomId}`, async () => {
         const client = createArchiveClient()
-        if (!client)
-          throw new Error(CONFIG_HINT)
+        if (!client) throw new Error(CONFIG_HINT)
         return client.loadRoom(roomId)
       }),
       mediaOnce(core.manifest.datasetVersion),
     ])
-    const room = core.rooms.find(item => item.id === roomId) ?? null
-    if (!room)
-      return { room: null, data: null, media, error: `归档中没有房间 ${roomId}。` }
+    const room = core.rooms.find((item) => item.id === roomId) ?? null
+    if (!room) return { room: null, data: null, media, error: `归档中没有房间 ${roomId}。` }
     return { room, data, media, error: null }
-  }
-  catch (error) {
+  } catch (error) {
     return { room: null, data: null, media: null, error: (error as Error).message }
   }
 }

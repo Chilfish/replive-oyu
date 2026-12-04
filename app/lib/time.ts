@@ -33,18 +33,15 @@ export function dateLabel(date: string): string {
   const year = parts[0]
   const month = parts[1]
   const day = parts[2]
-  if (!year || !month || !day)
-    return date
+  if (!year || !month || !day) return date
   const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay()
   return `${year}年${month}月${day}日（${WEEKDAYS[weekday]}）`
 }
 
 /** 今天 / 昨天 / 完整日期。`today` 传 JST 的 `YYYY-MM-DD`。 */
 export function relativeDateLabel(date: string, today: string): string {
-  if (date === today)
-    return '今天'
-  if (date === shiftDay(today, -1))
-    return '昨天'
+  if (date === today) return '今天'
+  if (date === shiftDay(today, -1)) return '昨天'
   return dateLabel(date)
 }
 

@@ -11,19 +11,19 @@ export function MessageText({ text }: { text: string }) {
   return (
     <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">
       {parts.map((part, index) =>
-        index % 2 === 1
-          ? (
-              <a
-                className="text-primary underline underline-offset-2"
-                href={part}
-                key={part}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                {part}
-              </a>
-            )
-          : <Fragment key={`${index}-${part.slice(0, 8)}`}>{part}</Fragment>,
+        index % 2 === 1 ? (
+          <a
+            className="text-primary underline underline-offset-2"
+            href={part}
+            key={part}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {part}
+          </a>
+        ) : (
+          <Fragment key={`${index}-${part.slice(0, 8)}`}>{part}</Fragment>
+        ),
       )}
     </p>
   )

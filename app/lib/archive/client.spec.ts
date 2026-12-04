@@ -46,14 +46,16 @@ describe('indexMedia', () => {
     const manifest: MediaManifest = {
       total: 1,
       publicBytes: 10,
-      entries: [{
-        key: 'k',
-        url: 'https://orig/1.jpeg',
-        kind: 'message-image',
-        ref: 'msg',
-        master: 'm',
-        publicBytes: 10,
-      }],
+      entries: [
+        {
+          key: 'k',
+          url: 'https://orig/1.jpeg',
+          kind: 'message-image',
+          ref: 'msg',
+          master: 'm',
+          publicBytes: 10,
+        },
+      ],
     }
     expect(indexMedia(manifest).get('https://orig/1.jpeg')?.key).toBe('k')
   })

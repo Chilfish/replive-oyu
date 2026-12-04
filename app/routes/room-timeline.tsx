@@ -1,8 +1,8 @@
 import { useOutletContext } from 'react-router'
-import type { Route } from './+types/room-timeline'
 import { Timeline } from '~/components/shared/timeline'
 import type { RoomOutletContext } from '~/lib/archive/context'
 import { generateSEOMeta } from '~/lib/seo'
+import type { Route } from './+types/room-timeline'
 
 export function meta(_: Route.MetaArgs) {
   return generateSEOMeta({ title: '时间线' })
