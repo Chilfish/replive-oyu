@@ -179,7 +179,7 @@ export function ContextMenuCheckboxItem({
                   <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
                 </svg>
               </ContextMenuPrimitive.CheckboxItemIndicator>
-              <span className="col-start-2">{children}</span>
+              <span className="col-start-2 flex min-w-0 items-center gap-2">{children}</span>
             </>
           )}
     </ContextMenuPrimitive.CheckboxItem>
@@ -227,7 +227,7 @@ export function ContextMenuRadioItem({
           <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
         </svg>
       </ContextMenuPrimitive.RadioItemIndicator>
-      <span className="col-start-2">{children}</span>
+      <span className="col-start-2 flex min-w-0 items-center gap-2">{children}</span>
     </ContextMenuPrimitive.RadioItem>
   )
 }

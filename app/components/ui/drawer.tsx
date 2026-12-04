@@ -555,7 +555,7 @@ export function DrawerMenuCheckboxItem({
       {variant === 'switch'
         ? (
             <>
-              <span className="wrap-anywhere col-start-1 min-w-0">{children}</span>
+              <span className="wrap-anywhere col-start-1 flex min-w-0 items-center gap-2">{children}</span>
               <CheckboxPrimitive.Indicator
                 className="inset-shadow-[0_1px_--theme(--color-black/4%)] col-start-2 inline-flex h-[calc(var(--thumb-size)+2px)] w-[calc(var(--thumb-size)*2-2px)] shrink-0 items-center rounded-full p-px outline-none transition-[background-color,box-shadow] duration-200 [--thumb-size:--spacing(4)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background data-checked:bg-primary data-unchecked:bg-input data-disabled:opacity-64 sm:[--thumb-size:--spacing(3)]"
                 keepMounted
@@ -581,7 +581,7 @@ export function DrawerMenuCheckboxItem({
                   <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
                 </svg>
               </CheckboxPrimitive.Indicator>
-              <span className="wrap-anywhere col-start-2 min-w-0">{children}</span>
+              <span className="wrap-anywhere col-start-2 flex min-w-0 items-center gap-2">{children}</span>
             </>
           )}
     </CheckboxPrimitive.Root>
@@ -640,7 +640,7 @@ export function DrawerMenuRadioItem({
           <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
         </svg>
       </RadioPrimitive.Indicator>
-      <span className="wrap-anywhere col-start-2 min-w-0">{children}</span>
+      <span className="wrap-anywhere col-start-2 flex min-w-0 items-center gap-2">{children}</span>
     </RadioPrimitive.Root>
   )
 }

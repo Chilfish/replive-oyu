@@ -244,7 +244,7 @@ export function ComboboxItem({
           <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
         </svg>
       </ComboboxPrimitive.ItemIndicator>
-      <div className="wrap-anywhere col-start-2 min-w-0">{children}</div>
+      <div className="wrap-anywhere col-start-2 flex min-w-0 items-center gap-2">{children}</div>
     </ComboboxPrimitive.Item>
   )
 }
