@@ -2,9 +2,9 @@ import { useMemo } from 'react'
 import { useOutletContext } from 'react-router'
 import { Heatmap } from '~/components/shared/heatmap'
 import type { RoomOutletContext } from '~/lib/archive/context'
-import { countByDate, countByMonth, countByWeekday, countTypes } from '~/lib/archive/stats'
+import { countByDate, countByHour, countByMonth, countByWeekday, countTypes, longestStreak } from '~/lib/archive/stats'
 import { generateSEOMeta } from '~/lib/seo'
-import { dateLabel, dateShort } from '~/lib/time'
+import { dateLabel } from '~/lib/time'
 import { cn } from '~/lib/utils'
 import type { Route } from './+types/room-stats'
 
@@ -21,24 +21,36 @@ export default function RoomStats(_: Route.ComponentProps) {
     const byDate = countByDate(messages)
     const byMonth = countByMonth(messages)
     const byWeekday = countByWeekday(messages)
-    const busiest = [...byDate].sort((a, b) => b.count - a.count).slice(0, 5)
+    const byHour = countByHour(messages)
     const maxMonth = byMonth.reduce((n, item) => Math.max(n, item.count), 0)
     const maxWeekday = byWeekday.reduce((n, item) => Math.max(n, item.count), 0)
-    return { types, byDate, byMonth, byWeekday, busiest, maxMonth, maxWeekday }
+    const maxHour = byHour.reduce((n, item) => Math.max(n, item.count), 0)
+    return {
+      types,
+      byDate,
+      byMonth,
+      byWeekday,
+      byHour,
+      maxMonth,
+      maxWeekday,
+      maxHour,
+      streak: longestStreak(byDate),
+    }
   }, [messages])
 
   const total = stats.types.text + stats.types.image + stats.types.video + stats.types.unknown
   const first = stats.byDate[0]?.date
   const last = stats.byDate.at(-1)?.date
+  const mediaCount = stats.types.image + stats.types.video
 
   return (
     <div className="flex-1 overflow-y-auto">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-5">
         <section className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
           <Stat label="消息总数" value={total} />
-          <Stat label="有消息的天数" value={stats.byDate.length} />
-          <Stat label="图片" value={stats.types.image} />
-          <Stat label="视频" value={stats.types.video} />
+          <Stat label="活跃天数" value={stats.byDate.length} />
+          <Stat label="最长连续" suffix="天" value={stats.streak} />
+          <Stat label="图片与视频" value={mediaCount} />
         </section>
 
         {first && last && (
@@ -47,6 +59,26 @@ export default function RoomStats(_: Route.ComponentProps) {
 
         <Panel title="活跃日历">
           <Heatmap byDate={stats.byDate} />
+        </Panel>
+
+        <Panel title="发言时段">
+          <ul className="flex items-end justify-between gap-0.5">
+            {stats.byHour.map((item) => (
+              <li className="flex flex-1 flex-col items-center gap-1" key={item.hour}>
+                <span className="flex h-24 w-full items-end">
+                  <span
+                    className="w-full rounded-sm bg-foreground/70"
+                    style={{ height: `${Math.max(ratio(item.count, stats.maxHour), item.count ? 2 : 0)}%` }}
+                  />
+                </span>
+                {item.hour % 3 === 0 ? (
+                  <span className="text-muted-foreground text-xs tabular-nums">{item.hour}</span>
+                ) : (
+                  <span className="h-4" />
+                )}
+              </li>
+            ))}
+          </ul>
         </Panel>
 
         <div className="grid gap-6 sm:grid-cols-2">
@@ -67,39 +99,26 @@ export default function RoomStats(_: Route.ComponentProps) {
             </ul>
           </Panel>
 
-          <div className="flex flex-col gap-6">
-            <Panel title="星期分布">
-              <ul className="flex items-end justify-between gap-1.5">
-                {stats.byWeekday.map((item) => (
-                  <li className="flex flex-1 flex-col items-center gap-1.5" key={item.weekday}>
-                    <span className="flex h-24 w-full items-end">
-                      <span
-                        className="w-full rounded-sm bg-foreground/70"
-                        style={{
-                          height: `${Math.max(ratio(item.count, stats.maxWeekday), 2)}%`,
-                        }}
-                      />
-                    </span>
-                    <span className="text-muted-foreground text-xs tabular-nums">{item.count}</span>
-                    <span className="text-muted-foreground text-xs">
-                      {['日', '一', '二', '三', '四', '五', '六'][item.weekday]}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Panel>
-
-            <Panel title="消息最多的几天">
-              <ul className="flex flex-col gap-1.5 text-sm">
-                {stats.busiest.map((item) => (
-                  <li className="flex items-baseline justify-between gap-3" key={item.date}>
-                    <span>{dateShort(item.date)}</span>
-                    <span className="text-muted-foreground tabular-nums">{item.count} 条</span>
-                  </li>
-                ))}
-              </ul>
-            </Panel>
-          </div>
+          <Panel title="星期分布">
+            <ul className="flex items-end justify-between gap-1.5">
+              {stats.byWeekday.map((item) => (
+                <li className="flex flex-1 flex-col items-center gap-1.5" key={item.weekday}>
+                  <span className="flex h-24 w-full items-end">
+                    <span
+                      className="w-full rounded-sm bg-foreground/70"
+                      style={{
+                        height: `${Math.max(ratio(item.count, stats.maxWeekday), 2)}%`,
+                      }}
+                    />
+                  </span>
+                  <span className="text-muted-foreground text-xs tabular-nums">{item.count}</span>
+                  <span className="text-muted-foreground text-xs">
+                    {['日', '一', '二', '三', '四', '五', '六'][item.weekday]}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Panel>
         </div>
       </div>
     </div>
@@ -119,11 +138,14 @@ function Panel({ title, children, className }: { title: string; children: React.
   )
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+function Stat({ label, value, suffix }: { label: string; value: number; suffix?: string }) {
   return (
     <div className="flex flex-col gap-0.5">
       <dt className="text-muted-foreground text-xs">{label}</dt>
-      <dd className="font-semibold text-3xl tabular-nums tracking-tight">{value.toLocaleString('zh-CN')}</dd>
+      <dd className="font-semibold text-3xl tabular-nums tracking-tight">
+        {value.toLocaleString('zh-CN')}
+        {suffix && <span className="ms-1 font-normal text-base text-muted-foreground">{suffix}</span>}
+      </dd>
     </div>
   )
 }
