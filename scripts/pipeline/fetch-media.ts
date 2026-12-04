@@ -12,16 +12,10 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as crypto from "node:crypto";
+import { archivePath, arg, datasetPath, flag } from "./args";
 
-const args = process.argv.slice(2);
-const arg = (name: string) => {
-  const i = args.indexOf(name);
-  return i >= 0 ? args[i + 1] : undefined;
-};
-const flag = (name: string) => args.includes(name);
-
-const dataset = path.resolve(arg("--dataset") ?? path.join(__dirname, "../data/archive/v1"));
-const outDir = path.resolve(arg("--out") ?? path.join(__dirname, "../data/archive/media-originals"));
+const dataset = datasetPath(arg("--dataset"), "v1");
+const outDir = archivePath(arg("--out"), "media-originals");
 const concurrency = Number(arg("--concurrency") ?? 6);
 const limit = Number(arg("--limit") ?? 0) || Infinity;
 const force = flag("--force");
@@ -31,7 +25,8 @@ interface MediaEntry {
   url: string;
   kind: string;
   ref: string;
-  path: string;
+  /** 母带在发布清单里的相对路径，如 `media-originals/<key>.jpeg`。 */
+  master: string;
 }
 
 const manifest = JSON.parse(fs.readFileSync(path.join(dataset, "media.json"), "utf8")) as { entries: MediaEntry[] };
@@ -46,7 +41,7 @@ let fail = 0;
 let bytes = 0;
 
 async function fetchOne(entry: MediaEntry) {
-  const target = path.join(outDir, entry.path.replace(/^media\//, ""));
+  const target = path.join(outDir, entry.master.replace(/^media-originals\//, ""));
   const prev = done[entry.key];
   if (!force && prev?.ok && fs.existsSync(target) && fs.statSync(target).size === prev.bytes) {
     ok++;

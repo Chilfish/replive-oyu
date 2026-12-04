@@ -15,18 +15,14 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { ARCHIVE_DIR, arg, datasetPath, flag } from "./args";
 
-const args = process.argv.slice(2);
-const arg = (name: string) => {
-  const i = args.indexOf(name);
-  return i >= 0 ? args[i + 1] : undefined;
-};
-const force = args.includes("--force");
+const force = flag("--force");
 const limit = Number(arg("--limit") ?? 0) || Infinity;
 
-const dataset = path.resolve(arg("--dataset") ?? path.join(__dirname, "../data/archive/v1"));
-const masterDir = path.resolve(path.join(__dirname, "../data/archive/media-originals"));
-const outDir = path.resolve(path.join(__dirname, "../data/archive/media-public"));
+const dataset = datasetPath(arg("--dataset"), "v1");
+const masterDir = path.join(ARCHIVE_DIR, "media-originals");
+const outDir = path.join(ARCHIVE_DIR, "media-public");
 const indexFile = path.join(outDir, "index.json");
 
 const download = JSON.parse(fs.readFileSync(path.join(masterDir, "_download.json"), "utf8")) as Record<string, any>;
@@ -67,7 +63,26 @@ function videoVariant(src: string, target: string) {
   ]);
 }
 
-const IMAGE_KINDS = new Set(["message-image", "message-video-thumb", "avatar", "background", "oshi-avatar", "prime-cover"]);
+const IMAGE_KINDS = new Set([
+  "message-image",
+  "message-video-thumb",
+  "avatar",
+  "background",
+  "oshi-avatar",
+  "prime-cover",
+  "schedule-cover",
+  "video-poster",
+]);
+
+/** 每种图片输出的宽度档；头像与封面走小图，日程封面要同时给列表缩略与详情大图。 */
+const IMAGE_SIZES: Record<string, number[]> = {
+  avatar: [256],
+  "oshi-avatar": [256],
+  "message-image": [1600, 400],
+  "message-video-thumb": [1600],
+  "schedule-cover": [1600, 400],
+  "video-poster": [1600],
+};
 const jobs = media.filter((m) => download[m.key]?.ok).slice(0, limit);
 let done = 0;
 
@@ -81,7 +96,7 @@ for (const entry of jobs) {
   const record: any = { key: entry.key, kind: entry.kind, url: entry.url, original: { path: dl.path, bytes: dl.bytes } };
   try {
     if (IMAGE_KINDS.has(entry.kind)) {
-      const sizes = entry.kind === "avatar" ? [256] : entry.kind === "message-image" ? [1600, 400] : [1600];
+      const sizes = IMAGE_SIZES[entry.kind] ?? [1600];
       for (const size of sizes) {
         const name = `${entry.key}-${size}.webp`;
         const target = path.join(outDir, name);
