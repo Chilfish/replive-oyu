@@ -10,24 +10,10 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { arg, flag, latestDump } from "./args";
 
-const args = process.argv.slice(2);
-const arg = (name: string) => {
-  const i = args.indexOf(name);
-  return i >= 0 ? args[i + 1] : undefined;
-};
-const force = args.includes("--force");
-
-const dumpRoot = path.join(__dirname, "../data/dump");
-const dump = path.resolve(
-  arg("--dump") ??
-    fs
-      .readdirSync(dumpRoot)
-      .map((d) => path.join(dumpRoot, d))
-      .filter((p) => fs.existsSync(path.join(p, "manifest.json")))
-      .sort()
-      .pop()!,
-);
+const force = flag("--force");
+const dump = path.resolve(arg("--dump") ?? latestDump());
 const outFile = path.join(__dirname, "../data/archive/subtitles.json");
 const previous: Record<string, string> = !force && fs.existsSync(outFile) ? JSON.parse(fs.readFileSync(outFile, "utf8")) : {};
 const result: Record<string, string> = { ...previous };

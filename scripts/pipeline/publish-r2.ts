@@ -12,14 +12,10 @@
 import * as crypto from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { arg, flag } from "./args";
 
-const args = process.argv.slice(2);
-const arg = (name: string) => {
-  const i = args.indexOf(name);
-  return i >= 0 ? args[i + 1] : undefined;
-};
-const dryRun = args.includes("--dry-run");
-const verify = !args.includes("--no-verify");
+const dryRun = flag("--dry-run");
+const verify = !flag("--no-verify");
 const bucket = arg("--bucket");
 if (!bucket) {
   console.error("需要 --bucket <R2 bucket 名>");

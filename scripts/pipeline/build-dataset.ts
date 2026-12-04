@@ -26,18 +26,9 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as crypto from "node:crypto";
-import { arg, datasetPath } from "./args";
+import { arg, datasetPath, latestDump } from "./args";
 
-const dumpRoot = path.join(__dirname, "../data/dump");
-const dump = path.resolve(
-  arg("--dump") ??
-    fs
-      .readdirSync(dumpRoot)
-      .map((d) => path.join(dumpRoot, d))
-      .filter((p) => fs.existsSync(path.join(p, "manifest.json")))
-      .sort()
-      .pop()!,
-);
+const dump = path.resolve(arg("--dump") ?? latestDump());
 const out = datasetPath(arg("--out"), "v2");
 
 const read = (rel: string) => {
@@ -592,7 +583,8 @@ track("videos.json", write("videos.json", videos));
 track("prime.json", write("prime.json", prime));
 track("media.json", write("media.json", mediaManifest));
 
-const datasetVersion = `v2-${crypto.createHash("sha256").update(JSON.stringify(files)).digest("hex").slice(0, 8)}`;
+const versionPrefix = /^v\d+$/.test(path.basename(out)) ? path.basename(out) : "v2";
+const datasetVersion = `${versionPrefix}-${crypto.createHash("sha256").update(JSON.stringify(files)).digest("hex").slice(0, 8)}`;
 const manifest = {
   datasetVersion,
   generatedAt: new Date().toISOString(),
