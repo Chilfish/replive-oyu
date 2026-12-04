@@ -1,6 +1,7 @@
-import { EllipsisIcon, Info, LanguagesIcon, LinkIcon, MoonIcon, SearchIcon, SunIcon } from 'lucide-react'
+import { CalendarDaysIcon, EllipsisIcon, Info, LanguagesIcon, LinkIcon, PaletteIcon, SearchIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useSearchParams } from 'react-router'
+import { DateJumpDialog } from '~/components/shared/date-jump-dialog'
 import { UserAvatar } from '~/components/shared/media'
 import { MediaLightbox } from '~/components/shared/media-lightbox'
 import { SearchPanel } from '~/components/shared/search-panel'
@@ -15,11 +16,13 @@ import {
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
+  MenuSub,
+  MenuSubPopup,
+  MenuSubTrigger,
   MenuTrigger,
 } from '~/components/ui/menu'
 import { SegmentedControl, SegmentedControlItem } from '~/components/ui/segmented-control'
 import { toastManager } from '~/components/ui/toast'
-import { useResolvedTheme } from '~/hooks/use-theme'
 import type { LightboxState, RoomOutletContext } from '~/lib/archive/context'
 import { roomLoader } from '~/lib/archive/loaders'
 import { createMediaTools } from '~/lib/archive/media'
@@ -53,14 +56,13 @@ export default function RoomLayout({ loaderData }: Route.ComponentProps) {
   const [searchParams, setSearchParams] = useSearchParams()
   const { pathname } = useLocation()
   const [lightbox, setLightbox] = useState<LightboxState | null>(null)
+  const [dateOpen, setDateOpen] = useState(false)
   const timelineRef = useRef<TimelineHandle>(null)
   const lookup = createMediaTools(media)
   const theme = useAppConfigStore((state) => state.theme)
   const setTheme = useAppConfigStore((state) => state.setTheme)
   const showTranslation = useAppConfigStore((state) => state.showTranslation)
   const setShowTranslation = useAppConfigStore((state) => state.setShowTranslation)
-  const resolvedTheme = useResolvedTheme()
-  const isDark = resolvedTheme === 'dark'
 
   const openSearch = useCallback(() => {
     setSearchParams(
@@ -123,13 +125,9 @@ export default function RoomLayout({ loaderData }: Route.ComponentProps) {
     }
   }
 
-  function toggleTheme() {
-    setTheme(isDark ? 'light' : 'dark')
-  }
-
   return (
     <div className="flex h-svh flex-col bg-canvas">
-      <header className="flex shrink-0 items-center gap-2 border-b bg-background/85 px-3 py-2 backdrop-blur supports-backdrop-filter:bg-background/72 sm:px-4">
+      <header className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-b bg-background/85 px-3 py-2 backdrop-blur supports-backdrop-filter:bg-background/72 sm:px-4">
         <Link
           aria-label={`查看 ${room.owner?.displayName ?? 'Replive'} 的资料`}
           className="flex min-w-0 items-center gap-2 rounded-lg pe-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -147,39 +145,19 @@ export default function RoomLayout({ loaderData }: Route.ComponentProps) {
           </span>
         </Link>
 
-        <SegmentedControl className="ms-auto sm:ms-2">
-          {TABS.map((tab) => {
-            const href = tab.to === '' ? base : `${base}/${tab.to}`
-            const active = tab.to === '' ? pathname === base || pathname === `${base}/` : pathname === href
-            return (
-              <SegmentedControlItem
-                aria-current={active ? 'page' : undefined}
-                key={tab.label}
-                render={<Link preventScrollReset to={href} />}
-              >
-                {tab.label}
-              </SegmentedControlItem>
-            )
-          })}
-        </SegmentedControl>
-
-        <div className="flex shrink-0 items-center gap-0.5">
+        <div className="flex shrink-0 items-center gap-0.5 max-sm:ms-auto sm:order-last">
           <Button aria-label="搜索消息" onClick={openSearch} size="icon-sm" variant="ghost">
             <SearchIcon aria-hidden="true" />
-          </Button>
-          <Button
-            aria-label={isDark ? '切换到浅色' : '切换到深色'}
-            onClick={toggleTheme}
-            size="icon-sm"
-            variant="ghost"
-          >
-            {isDark ? <SunIcon aria-hidden="true" /> : <MoonIcon aria-hidden="true" />}
           </Button>
           <Menu>
             <MenuTrigger render={<Button aria-label="更多操作" size="icon-sm" variant="ghost" />}>
               <EllipsisIcon aria-hidden="true" />
             </MenuTrigger>
             <MenuPopup align="end" sideOffset={6}>
+              <MenuItem onClick={() => setDateOpen(true)}>
+                <CalendarDaysIcon aria-hidden="true" />
+                跳转日期
+              </MenuItem>
               <MenuItem onClick={copyRoomLink}>
                 <LinkIcon aria-hidden="true" />
                 复制房间链接
@@ -190,13 +168,21 @@ export default function RoomLayout({ loaderData }: Route.ComponentProps) {
                 显示译文
               </MenuCheckboxItem>
               <MenuSeparator />
-              <MenuRadioGroup onValueChange={(value) => setTheme(value as Theme)} value={theme}>
-                {THEMES.map((item) => (
-                  <MenuRadioItem key={item.value} value={item.value}>
-                    {item.label}
-                  </MenuRadioItem>
-                ))}
-              </MenuRadioGroup>
+              <MenuSub>
+                <MenuSubTrigger>
+                  <PaletteIcon aria-hidden="true" />
+                  外观
+                </MenuSubTrigger>
+                <MenuSubPopup>
+                  <MenuRadioGroup onValueChange={(value) => setTheme(value as Theme)} value={theme}>
+                    {THEMES.map((item) => (
+                      <MenuRadioItem key={item.value} value={item.value}>
+                        {item.label}
+                      </MenuRadioItem>
+                    ))}
+                  </MenuRadioGroup>
+                </MenuSubPopup>
+              </MenuSub>
               <MenuSeparator />
               <MenuItem render={<Link to="/about" />}>
                 <Info aria-hidden="true" />
@@ -204,6 +190,24 @@ export default function RoomLayout({ loaderData }: Route.ComponentProps) {
               </MenuItem>
             </MenuPopup>
           </Menu>
+        </div>
+
+        <div className="flex w-full justify-center sm:contents">
+          <SegmentedControl className="sm:ms-auto">
+            {TABS.map((tab) => {
+              const href = tab.to === '' ? base : `${base}/${tab.to}`
+              const active = tab.to === '' ? pathname === base || pathname === `${base}/` : pathname === href
+              return (
+                <SegmentedControlItem
+                  aria-current={active ? 'page' : undefined}
+                  key={tab.label}
+                  render={<Link preventScrollReset to={href} />}
+                >
+                  {tab.label}
+                </SegmentedControlItem>
+              )
+            })}
+          </SegmentedControl>
         </div>
       </header>
 
@@ -230,6 +234,12 @@ export default function RoomLayout({ loaderData }: Route.ComponentProps) {
           })
         }
         state={lightbox}
+      />
+      <DateJumpDialog
+        days={data.days}
+        onOpenChange={setDateOpen}
+        onPick={(date) => timelineRef.current?.jumpToDate(date)}
+        open={dateOpen}
       />
     </div>
   )
