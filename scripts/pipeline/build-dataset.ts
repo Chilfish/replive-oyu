@@ -83,6 +83,7 @@ interface ArchiveMessage {
   senderId: string;
   type: "text" | "image" | "video" | "unknown";
   text?: string;
+  translation?: string;
   createdAt: string;
   date: string;
   ts: number;
@@ -163,6 +164,17 @@ const jstDate = (iso: string) =>
 const roomIds = new Set<string>(rawRooms.map((r) => r.id ?? r.roomId));
 for (const m of rawMessages) if (m.roomId) roomIds.add(m.roomId);
 
+// 译文来自版本库里的 scripts/translations.json（messageId -> 简体中文）。
+// 条目缺失时该消息不写 translation，前端据此隐藏译文入口。
+const translationsFile = path.join(__dirname, "../translations.json");
+const translations: Record<string, string> = fs.existsSync(translationsFile)
+  ? JSON.parse(fs.readFileSync(translationsFile, "utf8"))
+  : {};
+const translationOf = (id: string) => {
+  const value = translations[id];
+  return typeof value === "string" && value.trim() ? value : undefined;
+};
+
 const messagesByRoom = new Map<string, ArchiveMessage[]>();
 for (const m of rawMessages) {
   if (!m.id || !m.roomId) continue;
@@ -172,12 +184,14 @@ for (const m of rawMessages) {
   if (m.imageUrl) media.image = m.imageUrl;
   if (m.videoUrl) media.video = m.videoUrl;
   if (m.videoThumbnailUrl) media.thumbnail = m.videoThumbnailUrl;
+  const translation = translationOf(m.id);
   const msg: ArchiveMessage = {
     id: m.id,
     roomId: m.roomId,
     senderId: m.senderId ?? m.sender?.id ?? "",
     type: m.type ?? "unknown",
     ...(m.text ? { text: m.text } : {}),
+    ...(translation ? { translation } : {}),
     createdAt,
     date: jstDate(createdAt),
     ts,
@@ -372,7 +386,9 @@ const manifest = {
 };
 write("manifest.json", manifest);
 
+const translated = all.filter((m) => m.translation).length;
 console.log("数据集输出:", out);
 console.log("版本:", datasetVersion);
+console.log("译文:", `${translated}/${all.length}`);
 console.log("房间:", rooms.length, "消息:", all.length, "用户:", users.size, "艺人:", oshis.size, "媒体:", media.size);
 console.log("文件:", files.length, "总大小:", (files.reduce((n, f) => n + f.bytes, 0) / 1024).toFixed(0), "KB");

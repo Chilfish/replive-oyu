@@ -22,6 +22,12 @@ const media = read("media.json");
 const stats = read("stats.json");
 
 const userIds = new Set(users.map((u: any) => u.id));
+// 译文对照表按 messageId 索引，拼错的 id 不会报错却静默丢失译文，这里对一次账。
+const translationsFile = path.join(__dirname, "../translations.json");
+const translationIds = new Set(
+  fs.existsSync(translationsFile) ? Object.keys(JSON.parse(fs.readFileSync(translationsFile, "utf8"))) : [],
+);
+const seenIds = new Set<string>();
 let totalMessages = 0;
 
 for (const room of rooms) {
@@ -36,16 +42,22 @@ for (const room of rooms) {
     check(!!m.id, `${room.id}[${i}]: missing id`);
     check(!ids.has(m.id), `${room.id}: duplicate id ${m.id}`);
     ids.add(m.id);
+    seenIds.add(m.id);
     check(userIds.has(m.senderId), `${room.id}[${i}]: unknown sender ${m.senderId}`);
     check(m.ts >= prev, `${room.id}[${i}]: not sorted (${m.createdAt})`);
     prev = m.ts;
     check(["text", "image", "video", "unknown"].includes(m.type), `${room.id}[${i}]: bad type ${m.type}`);
+    if (translationIds.has(m.id)) check(!!m.translation, `${room.id}[${i}]: translation 条目存在但字段未写入`);
   });
   for (const d of days) {
     check(messages[d.index]?.date === d.date, `${room.id}: bad day index ${d.date}`);
   }
   check(!room.firstMessageAt || room.firstMessageAt <= messages[0].createdAt, `${room.id}: firstMessageAt out of range`);
   check(!room.lastMessageAt || room.lastMessageAt >= messages.at(-1).createdAt, `${room.id}: lastMessageAt earlier than last message`);
+}
+
+for (const id of translationIds) {
+  check(seenIds.has(id), `translations.json: 消息 ${id} 不在数据集中`);
 }
 
 check(totalMessages === manifest.counts.messages, `manifest.messages ${manifest.counts.messages} != ${totalMessages}`);
