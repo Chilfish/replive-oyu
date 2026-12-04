@@ -52,11 +52,13 @@ export interface RoomData {
 /** 艺人的独立数据：日程、视频、私信与资料摘要。 */
 export interface OshiData {
   summary: OshiSummary
+  /** 该艺人的聊天房间；没有房间时为 null。 */
+  room: Room | null
   schedules: Schedule[]
   videos: Video[]
   prime: PrimeBucket | null
-  /** 该艺人的聊天房间；没有房间时为 null。 */
-  roomId: string | null
+  /** 取数时的客户端时间，供「近期 / 往期」切分，避免同一页内两次取不同时刻。 */
+  now: number
 }
 
 function join(...parts: string[]): string {

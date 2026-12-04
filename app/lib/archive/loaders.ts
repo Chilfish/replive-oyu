@@ -122,10 +122,11 @@ export async function oshiLoader(oshiId: string): Promise<OshiLoaderData> {
     if (!oshi) return { oshi: null, detail: null, media, error: `归档中没有艺人 ${oshiId}。` }
     const detail: OshiData = {
       summary,
+      room: core.rooms.find((item) => item.owner?.oshiId === oshiId) ?? null,
       schedules: schedules.filter((item) => item.oshiId === oshiId),
       videos: videos.filter((item) => item.oshiId === oshiId),
       prime: prime.find((item) => item.oshiId === oshiId) ?? null,
-      roomId: core.rooms.find((item) => item.owner?.oshiId === oshiId)?.id ?? null,
+      now: Date.now(),
     }
     return { oshi, detail, media, error: null }
   } catch (error) {
