@@ -30,3 +30,4 @@ coverage
 # 临时产物
 temp/
 .vercel/
+.wrangler/state/v3/
