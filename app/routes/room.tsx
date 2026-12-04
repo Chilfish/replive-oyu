@@ -1,4 +1,13 @@
-import { CalendarDaysIcon, EllipsisIcon, Info, LanguagesIcon, LinkIcon, PaletteIcon, SearchIcon } from 'lucide-react'
+import {
+  CalendarDaysIcon,
+  EllipsisIcon,
+  FileJsonIcon,
+  Info,
+  LanguagesIcon,
+  LinkIcon,
+  PaletteIcon,
+  SearchIcon,
+} from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useSearchParams } from 'react-router'
 import { DateJumpDialog } from '~/components/shared/date-jump-dialog'
@@ -54,7 +63,7 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
 }
 
 export default function RoomLayout({ loaderData }: Route.ComponentProps) {
-  const { room, slug, oshiSlug, data, media, error } = loaderData
+  const { room, slug, oshiSlug, data, media, dataset, error } = loaderData
   const [searchParams, setSearchParams] = useSearchParams()
   const { pathname } = useLocation()
   const [lightbox, setLightbox] = useState<LightboxState | null>(null)
@@ -183,6 +192,12 @@ export default function RoomLayout({ loaderData }: Route.ComponentProps) {
                 <LinkIcon aria-hidden="true" />
                 复制房间链接
               </MenuItem>
+              {dataset && (
+                <MenuLinkItem href={`${dataset}/rooms/${room.id}/messages.json`} rel="noreferrer" target="_blank">
+                  <FileJsonIcon aria-hidden="true" />
+                  原始 JSON
+                </MenuLinkItem>
+              )}
               <MenuSeparator />
               <MenuCheckboxItem checked={showTranslation} onCheckedChange={setShowTranslation}>
                 <LanguagesIcon aria-hidden="true" />

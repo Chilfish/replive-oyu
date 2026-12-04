@@ -99,8 +99,12 @@ export class ArchiveClient {
   }
 
   /** manifest 走网络校验版本；其余文件可命中 HTTP 缓存（R2 上是 immutable）。 */
+  async loadManifest(): Promise<Manifest> {
+    return fetchJson(this.datasetUrl('manifest.json'), manifestSchema, 'no-cache')
+  }
+
   async loadCore(): Promise<ArchiveCore> {
-    const manifest = await fetchJson(this.datasetUrl('manifest.json'), manifestSchema, 'no-cache')
+    const manifest = await this.loadManifest()
     const [rooms, users, oshis] = await Promise.all([
       fetchJson(this.datasetUrl('rooms.json'), z.array(roomSchema), 'force-cache'),
       fetchJson(this.datasetUrl('users.json'), z.array(userSchema), 'force-cache'),
