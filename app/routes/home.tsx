@@ -6,6 +6,7 @@ import { coreLoader } from '~/lib/archive/loaders'
 import type { MediaTools } from '~/lib/archive/media'
 import { createMediaTools } from '~/lib/archive/media'
 import type { Oshi, Room } from '~/lib/archive/schema'
+import { createArchiveSlugs, roomSlug } from '~/lib/archive/slug'
 import { generateSEOMeta, siteConfig } from '~/lib/seo'
 import { dateLabel } from '~/lib/time'
 import type { Route } from './+types/home'
@@ -27,6 +28,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   if (error || !core) return <LoadError message={error ?? '未知错误'} />
 
   const lookup = createMediaTools(media)
+  const slugs = createArchiveSlugs(core)
   const rooms = core.rooms.filter((room) => room.messageCount > 0)
   const roomsWithOshi = new Set(rooms.map((room) => room.owner?.oshiId).filter(Boolean))
   // 没有聊天房间但仍有日程或视频的艺人，也单独列出。
@@ -58,7 +60,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <ul className="flex flex-col gap-3">
               {extraOshis.map((oshi) => (
                 <li key={oshi.id}>
-                  <OshiCard lookup={lookup} oshi={oshi} />
+                  <OshiCard lookup={lookup} oshi={oshi} slug={slugs.oshi(oshi)} />
                 </li>
               ))}
             </ul>
@@ -81,7 +83,7 @@ function RoomCard({ room, lookup }: { room: Room; lookup: MediaTools }) {
   return (
     <Link
       className="group flex flex-col gap-4 rounded-2xl border bg-card p-4 outline-none transition-colors hover:border-foreground/20 focus-visible:ring-2 focus-visible:ring-ring sm:p-5"
-      to={`/r/${room.id}`}
+      to={`/r/${roomSlug(room)}`}
     >
       <div className="flex items-center gap-3">
         <UserAvatar className="size-12" lookup={lookup} user={room.owner} />
@@ -127,11 +129,11 @@ function RoomCard({ room, lookup }: { room: Room; lookup: MediaTools }) {
   )
 }
 
-function OshiCard({ oshi, lookup }: { oshi: Oshi; lookup: MediaTools }) {
+function OshiCard({ oshi, lookup, slug }: { oshi: Oshi; lookup: MediaTools; slug: string }) {
   return (
     <Link
       className="group flex items-center gap-3 rounded-2xl border bg-card p-4 outline-none transition-colors hover:border-foreground/20 focus-visible:ring-2 focus-visible:ring-ring"
-      to={`/oshi/${oshi.id}`}
+      to={`/oshi/${slug}`}
     >
       <UserAvatar className="size-12" lookup={lookup} user={{ ...oshi, avatar: oshi.avatar ?? undefined }} />
       <div className="min-w-0 flex-1">

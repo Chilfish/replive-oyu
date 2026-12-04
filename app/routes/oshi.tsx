@@ -10,6 +10,7 @@ import type { OshiLoaderData } from '~/lib/archive/loaders'
 import { oshiLoader } from '~/lib/archive/loaders'
 import { createMediaTools } from '~/lib/archive/media'
 import { hasContent, monthLabel, splitSchedules } from '~/lib/archive/schedule'
+import { roomSlug } from '~/lib/archive/slug'
 import type { VideoSession } from '~/lib/archive/video'
 import { groupVideosBySession } from '~/lib/archive/video'
 import { generateSEOMeta } from '~/lib/seo'
@@ -23,15 +24,15 @@ export function meta({ matches }: Route.MetaArgs) {
   // clientLoader 的数据不进 meta 参数，从父级匹配里取。
   const data = matches.at(-1)?.loaderData as OshiLoaderData | undefined
   const name = data?.oshi?.name ?? '艺人'
-  return generateSEOMeta({ title: name, canonical: data?.oshi ? `/oshi/${data.oshi.id}` : undefined })
+  return generateSEOMeta({ title: name, canonical: data?.slug ? `/oshi/${data.slug}` : undefined })
 }
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
-  return oshiLoader(params.oshiId ?? '')
+  return oshiLoader(params.slug ?? '')
 }
 
 export default function OshiPage({ loaderData }: Route.ComponentProps) {
-  const { oshi, detail, media, error } = loaderData as OshiLoaderData
+  const { oshi, slug, detail, media, error } = loaderData as OshiLoaderData
   const [playing, setPlaying] = useState<VideoSession | null>(null)
 
   const lookup = useMemo(() => createMediaTools(media), [media])
@@ -106,7 +107,7 @@ export default function OshiPage({ loaderData }: Route.ComponentProps) {
               icon={<MessageCircleIcon aria-hidden="true" />}
               meta={`${detail.room.messageCount.toLocaleString('zh-CN')} 条消息`}
               title="聊天记录"
-              to={`/r/${detail.room.id}`}
+              to={`/r/${roomSlug(detail.room)}`}
             />
           )}
           <ArchiveEntry
@@ -114,7 +115,7 @@ export default function OshiPage({ loaderData }: Route.ComponentProps) {
             icon={<CalendarDaysIcon aria-hidden="true" />}
             meta={scheduleRange ?? '还没有记录'}
             title="日程"
-            to={`/oshi/${oshi.id}/schedule`}
+            to={`/oshi/${slug ?? oshi.id}/schedule`}
           />
         </nav>
 

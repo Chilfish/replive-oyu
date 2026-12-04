@@ -1,6 +1,7 @@
 import type { ArchiveCore, OshiData, RoomData } from './client'
 import { createArchiveClient } from './get-client'
 import type { MediaManifest, Oshi, Room, Schedule } from './schema'
+import { createArchiveSlugs, roomSlug } from './slug'
 
 export interface CoreLoaderData {
   core: ArchiveCore | null
@@ -10,6 +11,10 @@ export interface CoreLoaderData {
 
 export interface RoomLoaderData {
   room: Room | null
+  /** 房间的 URL 段（账号名），供页面拼链接。 */
+  slug: string | null
+  /** owner 关联艺人的 URL 段；没有时为 null。 */
+  oshiSlug: string | null
   data: RoomData | null
   media: MediaManifest | null
   error: string | null
@@ -17,6 +22,8 @@ export interface RoomLoaderData {
 
 export interface OshiLoaderData {
   oshi: Oshi | null
+  /** 艺人的 URL 段（账号名），供页面拼链接。 */
+  slug: string | null
   detail: OshiData | null
   media: MediaManifest | null
   error: string | null
@@ -85,32 +92,47 @@ export async function coreLoader(): Promise<CoreLoaderData> {
   }
 }
 
-/** 房间页：房间元数据、消息、日期索引与媒体清单。 */
-export async function roomLoader(roomId: string): Promise<RoomLoaderData> {
+/** 房间页：房间元数据、消息、日期索引与媒体清单。URL 段可以是账号名或 id。 */
+export async function roomLoader(segment: string): Promise<RoomLoaderData> {
   try {
     const core = await memo('core', loadCore)
-    const [data, media] = await Promise.all([
-      memo(`room:${roomId}`, async () => {
-        const client = createArchiveClient()
-        if (!client) throw new Error(CONFIG_HINT)
-        return client.loadRoom(roomId)
-      }),
-      mediaOnce(core.manifest.datasetVersion),
-    ])
-    const room = core.rooms.find((item) => item.id === roomId) ?? null
-    if (!room) return { room: null, data: null, media, error: `归档中没有房间 ${roomId}。` }
-    return { room, data, media, error: null }
+    const slugs = createArchiveSlugs(core)
+    const media = await mediaOnce(core.manifest.datasetVersion)
+    const room = slugs.findRoom(segment)
+    if (!room) {
+      return { room: null, slug: null, oshiSlug: null, data: null, media, error: `归档中没有房间 ${segment}。` }
+    }
+    const data = await memo(`room:${room.id}`, async () => {
+      const client = createArchiveClient()
+      if (!client) throw new Error(CONFIG_HINT)
+      return client.loadRoom(room.id)
+    })
+    return {
+      room,
+      slug: roomSlug(room),
+      oshiSlug: slugs.ownerOshi(room),
+      data,
+      media,
+      error: null,
+    }
   } catch (error) {
-    return { room: null, data: null, media: null, error: (error as Error).message }
+    return { room: null, slug: null, oshiSlug: null, data: null, media: null, error: (error as Error).message }
   }
 }
 
-/** 艺人页：资料摘要、日程、视频与私信，媒体清单共用。 */
-export async function oshiLoader(oshiId: string): Promise<OshiLoaderData> {
+/** 艺人页：资料摘要、日程、视频与私信，媒体清单共用。URL 段可以是账号名或 id。 */
+export async function oshiLoader(segment: string): Promise<OshiLoaderData> {
   try {
     const core = await memo('core', loadCore)
+    const slugs = createArchiveSlugs(core)
+    const oshi = slugs.findOshi(segment)
+    if (!oshi) {
+      const media = await mediaOnce(core.manifest.datasetVersion)
+      return { oshi: null, slug: null, detail: null, media, error: `归档中没有艺人 ${segment}。` }
+    }
     const client = createArchiveClient()
     if (!client) throw new Error(CONFIG_HINT)
+    const oshiId = oshi.id
     const [summary, schedules, videos, prime, media] = await Promise.all([
       memo(`oshi:${oshiId}`, () => client.loadOshi(oshiId)),
       memo('schedules', loadSchedules),
@@ -118,8 +140,6 @@ export async function oshiLoader(oshiId: string): Promise<OshiLoaderData> {
       memo('prime', () => client.loadPrime()),
       mediaOnce(core.manifest.datasetVersion),
     ])
-    const oshi = core.oshis.find((item) => item.id === oshiId) ?? null
-    if (!oshi) return { oshi: null, detail: null, media, error: `归档中没有艺人 ${oshiId}。` }
     const detail: OshiData = {
       summary,
       room: core.rooms.find((item) => item.owner?.oshiId === oshiId) ?? null,
@@ -128,8 +148,8 @@ export async function oshiLoader(oshiId: string): Promise<OshiLoaderData> {
       prime: prime.find((item) => item.oshiId === oshiId) ?? null,
       now: Date.now(),
     }
-    return { oshi, detail, media, error: null }
+    return { oshi, slug: slugs.oshi(oshi), detail, media, error: null }
   } catch (error) {
-    return { oshi: null, detail: null, media: null, error: (error as Error).message }
+    return { oshi: null, slug: null, detail: null, media: null, error: (error as Error).message }
   }
 }

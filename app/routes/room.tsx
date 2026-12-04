@@ -48,11 +48,11 @@ export function meta(_: Route.MetaArgs) {
 }
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
-  return roomLoader(params.roomId)
+  return roomLoader(params.slug)
 }
 
 export default function RoomLayout({ loaderData }: Route.ComponentProps) {
-  const { room, data, media, error } = loaderData
+  const { room, slug, oshiSlug, data, media, error } = loaderData
   const [searchParams, setSearchParams] = useSearchParams()
   const { pathname } = useLocation()
   const [lightbox, setLightbox] = useState<LightboxState | null>(null)
@@ -98,7 +98,7 @@ export default function RoomLayout({ loaderData }: Route.ComponentProps) {
   if (error || !room || !data) return <LoadError message={error ?? '房间不存在'} />
 
   const mediaMessages = data.messages.filter((message) => message.type === 'image' || message.type === 'video')
-  const base = `/r/${room.id}`
+  const base = `/r/${slug ?? room.id}`
   const context: RoomOutletContext = {
     room,
     data,
@@ -131,7 +131,7 @@ export default function RoomLayout({ loaderData }: Route.ComponentProps) {
         <Link
           aria-label={`查看 ${room.owner?.displayName ?? 'Replive'} 的资料`}
           className="flex min-w-0 items-center gap-2 rounded-lg pe-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          to={room.owner?.oshiId ? `/oshi/${room.owner.oshiId}` : '/'}
+          to={oshiSlug ? `/oshi/${oshiSlug}` : '/'}
         >
           <UserAvatar className="size-8" lookup={lookup} user={room.owner} />
           <span className="min-w-0">

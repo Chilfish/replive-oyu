@@ -33,11 +33,11 @@ export function meta(_: Route.MetaArgs) {
 }
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
-  return oshiLoader(params.oshiId ?? '')
+  return oshiLoader(params.slug ?? '')
 }
 
 export default function OshiSchedule({ loaderData }: Route.ComponentProps) {
-  const { oshi, detail, media, error } = loaderData
+  const { oshi, slug, detail, media, error } = loaderData
   const [params, setParams] = useSearchParams()
 
   const lookup = useMemo(() => createMediaTools(media), [media])
@@ -84,7 +84,7 @@ export default function OshiSchedule({ loaderData }: Route.ComponentProps) {
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-5 px-5 py-6 sm:py-10">
         <Link
           className="inline-flex w-fit items-center gap-1.5 text-muted-foreground text-sm hover:text-foreground"
-          to={`/oshi/${oshi.id}`}
+          to={`/oshi/${slug ?? oshi.id}`}
         >
           <ArrowLeftIcon aria-hidden="true" className="size-4" />
           {name}
