@@ -36,7 +36,7 @@ bun cli.ts users --from-messages data/messages.json --out data/users.json
 bun tools/dump-all.ts
 
 # 6) 清洗为客户端数据集 + 媒体优化 + R2 发布清单
-bun pipeline/build-dataset.ts      # data/archive/v1
+bun pipeline/build-dataset.ts      # data/archive/v2
 bun pipeline/verify-dataset.ts
 bun pipeline/prepare-publish.ts    # data/publish/upload-manifest.json
 ```
@@ -88,7 +88,7 @@ data/             运行产物（token、json、archive、dump，gitignore）
 
 | 命令 | 作用 |
 | --- | --- |
-| `bun pipeline/build-dataset.ts` | dump → `data/archive/v1` 规范化数据集 |
+| `bun pipeline/build-dataset.ts` | dump → `data/archive/v2` 规范化数据集 |
 | `bun pipeline/verify-dataset.ts` | 数据集完整性校验 |
 | `bun pipeline/fetch-media.ts` | 下载原始媒体到 `media-originals`（时间敏感） |
 | `bun pipeline/optimize-media.ts` | WebP / 720p 输出到 `media-public` |

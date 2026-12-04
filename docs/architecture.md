@@ -15,14 +15,20 @@
         │  ArchiveClient：fetch + Zod 校验
         ▼
    Cloudflare R2
-     archive/v1/manifest.json      版本与计数（no-cache）
-     archive/v1/rooms.json         房间
-     archive/v1/users.json         用户
-     archive/v1/oshis.json         艺人
-     archive/v1/media.json         媒体清单（原始 URL → 变体路径）
-     archive/v1/rooms/<id>/*.json  消息与日期索引（immutable）
+     archive/v2/manifest.json      版本与计数（max-age=300）
+     archive/v2/rooms.json         房间
+     archive/v2/users.json         艺人用户
+     archive/v2/oshis.json         艺人
+     archive/v2/media.json         媒体清单（原始 URL → 变体路径）
+     archive/v2/rooms/<id>/*.json  消息与日期索引（immutable）
+     archive/v2/schedules.json     日程（immutable）
+     archive/v2/videos.json        直播视频与字幕（immutable）
+     archive/v2/prime.json         付费私信（immutable）
+     archive/v2/oshis/<id>.json    艺人资料与统计（immutable）
      archive/media/*.webp|mp4      图片与视频（immutable）
 ```
+
+默认版本是 `v2`（`app/lib/archive/config.ts` 的兜底值与 `.env.example`）。`v1/` 保留在桶里用于对照与回滚。
 
 - `ssr: false` 下 `clientLoader` 就是客户端取数边界，导航时由 React Router 管理 loading 状态。
 - 数据不可变，一次会话内 `memo()` 复用同一次请求；跨会话交给 HTTP 缓存。
@@ -43,7 +49,8 @@
 按同样的目录结构挂在同源路径下：
 
 ```
-/archive/v1/*     → scripts/data/archive/v1/*
+/archive/v2/*     → scripts/data/archive/v2/*
+/archive/v1/*     → scripts/data/archive/v1/*（旧版本，保留对照）
 /archive/media/*  → scripts/data/archive/media-public/*
 ```
 

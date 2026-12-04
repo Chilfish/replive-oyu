@@ -26,43 +26,17 @@ replive/
 | `VITE_DATASET_PATH` | `v1` | 数据集版本路径 |
 | `VITE_PUBLIC_MEDIA` | （留空则 `${BASE}/media`） | 媒体根地址，便于分离域名 |
 
-本地开发可直接指向线上 R2 或 `bunx serve scripts/data/archive` 起本地静态服务（注意目录层级要模拟 `/archive/v1`、`/archive/media`）。
+本地开发由 Vite 插件提供同源 `/archive`，不需要额外配置（见 `docs/architecture.md`）。
 
 ## 3. 部署步骤
 
-### 3.1 准备 R2
+R2 上传、CORS、缓存规则、Vercel 环境变量与排障写在仓库的 [`docs/deployment.md`](../../../docs/deployment.md)，此处不再重复。
 
-```bash
-wrangler r2 bucket create replive-archive
-bun scripts/pipeline/prepare-publish.ts --prefix archive
-bun scripts/pipeline/publish-r2.ts --bucket replive-archive --dry-run
-bun scripts/pipeline/publish-r2.ts --bucket replive-archive
-```
+要点：
 
-- 绑定自定义域：R2 → Settings → Public access → Custom domain，例如 `data.example.com`。
-- Cloudflare 侧开启缓存（橙色云）。
-- CORS：若站点不同域，按 `05_delivery.md` 配置；若用 Pages Functions 反代则跳过。
-- 建议把 `media-originals/` 放到**私有** bucket（或本地离线保存），不要公开 392 MB 母带。
-
-### 3.2 部署前端
-
-```bash
-bun install
-bun run build
-# Cloudflare Pages：连接仓库后 build command = bun run build, output = dist
-```
-
-- SPA 回退：`/* → /index.html`（Pages 默认支持，或 `_redirects` 写 `/* /index.html 200`）。
-- 缓存：`index.html` 不缓存，`assets/*` 长期缓存（Vite 自带哈希）。
-
-### 3.3 上线检查
-
-- [ ] `manifest.json` 可访问，`datasetVersion` 与本地一致
-- [ ] 首页、房间页、深链 `?m=`、`?d=` 均可直接打开
-- [ ] 媒体跨域正常（Network 无 CORS 报错）
-- [ ] 移动端真机检查 iOS Safari / Android Chrome
-- [ ] 断网后二次访问可用
-- [ ] `robots.txt` 与版权声明符合预期
+- R2 与 Vercel 两条链路独立；数据集改变只需重传数据，换版本目录才需改 `VITE_DATASET_PATH` 并重新部署。
+- 前端托管在 Vercel，输出目录 `build/client`，SPA 回退文件是 `__spa-fallback.html`。
+- `media-originals/`（392 MB 母带）不要上传到公开桶。
 
 ## 4. 维护窗口
 
@@ -88,7 +62,7 @@ bun run build
 
 ## 6. 交接清单
 
-- [ ] 数据：`data/archive/v1`、`media-originals`、`media-public`、`upload-manifest.json` 位置与校验方式
+- [ ] 数据：`data/archive/v2`、`media-originals`、`media-public`、`upload-manifest.json` 位置与校验方式
 - [ ] 流水线：`pipeline/*.ts` 的输入输出与正确顺序（见 04）
 - [ ] R2：bucket 名、前缀、自定义域、CORS、缓存头
 - [ ] 前端：环境变量、路由、数据加载入口、组件结构

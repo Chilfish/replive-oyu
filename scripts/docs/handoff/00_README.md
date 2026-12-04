@@ -30,7 +30,7 @@
 | 路径 | 内容 |
 | --- | --- |
 | `data/dump/2026-11-29-10-03/` | 原始抓取归档：每个请求的 `.bin` + 完整字段树，`INDEX.md` 可逐文件追溯 |
-| `data/archive/v1/` | **清洗后的规范化数据集**（客户端实际消费的数据） |
+| `data/archive/v2/` | **清洗后的规范化数据集**（客户端实际消费的数据）；`v1/` 保留对照 |
 | `data/archive/media-originals/` | 119 个原始媒体（master，392 MB，长期存档） |
 | `data/archive/media-public/` | 优化后的网页素材（98 MB + `index.json`） |
 | `data/publish/upload-manifest.json` | R2 上传清单（key / sha256 / bytes / content-type / cache-control） |
@@ -68,7 +68,7 @@
 cd scripts
 
 # 1) 已完成的产物可直接使用
-ls data/archive/v1
+ls data/archive/v2
 ls data/archive/media-public
 
 # 2) 重新生成（无需重新抓接口）

@@ -16,7 +16,7 @@ bun run dev             # http://localhost:9080，直接读 scripts/data/archive
 ```
 
 `bun run dev` 已包含本地归档服务：Vite 插件 `vite/archive-dev-server.ts` 把
-`scripts/data/archive` 映射成同源的 `/archive/v1/*` 与 `/archive/media/*`，
+`scripts/data/archive` 映射成同源的 `/archive/v2/*`（以及旧版 `/archive/v1/*`）与 `/archive/media/*`，
 不需要配置环境变量，也不连线上桶。数据目录缺失时会先构建：
 
 ```bash
@@ -39,8 +39,10 @@ dev 下无需任何配置。生产构建必须提供 `VITE_ARCHIVE_BASE`，否�
 | 变量 | 说明 |
 | --- | --- |
 | `VITE_ARCHIVE_BASE` | 数据集根，如 `https://data.example.com/archive` |
-| `VITE_DATASET_PATH` | 数据集版本目录，默认 `v1` |
+| `VITE_DATASET_PATH` | 数据集版本目录，默认 `v2` |
 | `VITE_PUBLIC_MEDIA` | 媒体根；留空则用 `${VITE_ARCHIVE_BASE}/media` |
+
+部署到 R2 与 Vercel 的完整步骤见 [docs/deployment.md](./docs/deployment.md)。
 
 ## 结构
 

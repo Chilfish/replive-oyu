@@ -4,12 +4,16 @@
 
 ```
 <prefix>/                         默认前缀 archive
-  v1/
+  v2/                             当前默认版本；v1/ 保留用于对照与回滚
     manifest.json                 版本、计数、文件哈希（唯一短缓存入口）
     rooms.json
     users.json
     oshis.json
+    oshis/<oshiId>.json           单艺人资料与统计
     stats.json
+    schedules.json
+    videos.json
+    prime.json
     media.json
     rooms/<roomId>/messages.json
     rooms/<roomId>/days.json
@@ -24,19 +28,19 @@
 URL 示例：
 
 ```
-https://data.example.com/archive/v1/manifest.json
-https://data.example.com/archive/v1/rooms/d155.../messages.json
+https://data.example.com/archive/v2/manifest.json
+https://data.example.com/archive/v2/rooms/d155.../messages.json
 https://data.example.com/archive/media/f5697ee4212db752-400.webp
 ```
 
-数据集 640 KB（消息 gzip 132 KB）；媒体 98 MB（按需）。总对象数 233。
+`v2` 数据集 13 个文件 1.7 MB（`schedules.json` 920 KB 占大头，消息 gzip 130 KB）；媒体 363 个文件 102 MB（按需）。发布清单共 376 个对象。
 
 ## 2. HTTP 头
 
 | 对象 | Content-Type | Cache-Control |
 | --- | --- | --- |
-| `v1/manifest.json` | `application/json; charset=utf-8` | `public, max-age=300` |
-| 其它 `v1/*.json` | 同上 | `public, max-age=31536000, immutable` |
+| `v2/manifest.json` | `application/json; charset=utf-8` | `public, max-age=300` |
+| 其它 `v2/*.json` | 同上 | `public, max-age=31536000, immutable` |
 | `media/*.webp` | `image/webp` | `public, max-age=31536000, immutable` |
 | `media/*.mp4` | `video/mp4` | `public, max-age=31536000, immutable` |
 | `media/index.json` | `application/json` | `public, max-age=31536000, immutable` |
@@ -79,19 +83,19 @@ export const onRequest: PagesFunction<{ ARCHIVE: R2Bucket }> = async ({ params, 
 
 ```
 启动
- ├─ GET v1/manifest.json            ~1 KB   (校验 datasetVersion)
- ├─ GET v1/rooms.json               ~1 KB
- ├─ GET v1/users.json               ~2 KB
- ├─ GET v1/stats.json               ~2 KB
- └─ GET v1/media.json               ~10 KB  (可按需，媒体页/查看器再拉)
+ ├─ GET v2/manifest.json            ~1 KB   (校验 datasetVersion)
+ ├─ GET v2/rooms.json               ~1 KB
+ ├─ GET v2/users.json               ~2 KB
+ ├─ GET v2/stats.json               ~11 KB
+ └─ GET v2/media.json               ~100 KB (可按需，媒体页/查看器再拉)
 进入房间
- ├─ GET v1/rooms/<id>/messages.json 132 KB gzip
- └─ GET v1/rooms/<id>/days.json     <1 KB
+ ├─ GET v2/rooms/<id>/messages.json 130 KB gzip
+ └─ GET v2/rooms/<id>/days.json     <1 KB
 图片/视频
  └─ GET media/<key>-400.webp  → 点击后 <key>-1600.webp / <key>-720.mp4
 ```
 
-- 首屏关键路径 ≈ 20 KB（core）+ 132 KB（房间）。
+- 首屏关键路径 ≈ 20 KB（core）+ 130 KB（房间）。`schedules.json`（920 KB）只在日程页读取。
 - `media.json` 可以在首屏后空闲时预取；它决定媒体 URL 映射与「缓存全部图片」的范围。
 - 所有请求失败都要有可重试的 UI；不要让空状态与错误状态混淆。
 
@@ -119,8 +123,9 @@ db: replive-archive
 ## 6. 版本与发布
 
 1. 数据变化 → 重新构建数据集，得到新的 `datasetVersion`。
-2. 若只是新增内容、结构不变：覆盖 `v1/` 并部署（`immutable` 会导致旧客户端短期读到旧文件；因此推荐路径带版本）。**更稳妥：`v2/` 新路径**，前端配置常量指向新版本，保留 `v1/` 至少一个发布周期。
-3. 前端部署后，`manifest.json` 的 5 分钟缓存会自然切换；老页面下次加载时拉新版本。
+2. 结构不变的小修正：覆盖当前版本目录（现在是 `v2/`），再 Purge 该路径的缓存。`immutable` 会让未清理的旧客户端继续读旧文件。
+3. 结构变化或需要可回滚：发布新路径（`v3/`），前端 `VITE_DATASET_PATH` 指向新版本并重新部署，保留旧版本至少一个发布周期。
+4. 前端部署后，`manifest.json` 的 5 分钟缓存会自然切换；老页面下次加载时拉新版本。
 
 ## 7. 访问控制选项
 
