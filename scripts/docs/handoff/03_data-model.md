@@ -146,7 +146,8 @@ interface Message {
 
 译文不在抓取阶段产生。人工或本地模型生成后写进版本库的 `scripts/translations.json`
 （`{ "<messageId>": "<简体中文>" }`），`build-dataset.ts` 按 id 合并；没有条目的消息
-不写 `translation` 字段，客户端据此隐藏译文入口。
+不写 `translation` 字段，客户端据此隐藏译文入口。生成与校验流程见
+[`../../../docs/translation.md`](../../../docs/translation.md)。
 
 示例（真实数据）：
 

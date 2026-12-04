@@ -84,7 +84,7 @@ src/
   protowriter.ts  极简 proto 编码器
   api.ts          业务封装（房间/消息/用户/视频/日程）
   dump.ts         全量导出落盘器（manifest / INDEX）
-tools/            一次性分析、探测、全量抓取
+tools/            一次性分析、探测、全量抓取；translate.ts 是译文流水线
 pipeline/         dump → 数据集 → 媒体 → R2 发布清单
 docs/             文档、handoff、生成的 .proto
 data/             运行产物（token、json、archive、dump，gitignore）
@@ -101,6 +101,7 @@ data/             运行产物（token、json、archive、dump，gitignore）
 | `bun pipeline/optimize-media.ts` | WebP / 720p 输出到 `media-public`；默认清理数据集未引用的变体（`--no-prune` 关闭） |
 | `bun pipeline/prepare-publish.ts` | 生成 `data/publish/upload-manifest.json` |
 | `bun pipeline/publish-r2.ts --bucket <name>` | 上传到 Cloudflare R2 |
+| `bun tools/translate.ts pending\|check\|merge\|subset-manifest` | 译文清单、校验、合并与只含数据集的发布清单；见 [`../docs/translation.md`](../docs/translation.md) |
 
 前端重构请从 [`docs/handoff/00_README.md`](./docs/handoff/00_README.md) 开始。
 

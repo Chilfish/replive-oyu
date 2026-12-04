@@ -4,17 +4,18 @@
 
 ## 按任务导航
 
-| 场景 | 先读 |
-| --- | --- |
-| 部署（R2 上传、CORS、Vercel 环境变量） | [deployment.md](./deployment.md) |
-| 前端架构与数据流 | [architecture.md](./architecture.md) |
-| 归档范围、v2 数据集设计与隐私边界 | [planning/archive-expansion.md](./planning/archive-expansion.md) |
-| 文案与界面用词 | [writing-style.md](./writing-style.md) |
-| 数据契约（字段、清洗规则、R2 布局） | [../scripts/docs/handoff/03_data-model.md](../scripts/docs/handoff/03_data-model.md)、[05_delivery.md](../scripts/docs/handoff/05_delivery.md) |
-| 数据流水线与抓取 | [../scripts/README.md](../scripts/README.md) |
-| 产品范围与验收标准 | [../scripts/docs/handoff/01_PRD.md](../scripts/docs/handoff/01_PRD.md) |
-| 待办与未决问题 | [planning/backlog.md](./planning/backlog.md) |
-| AI Agent 协作 | [../AGENTS.md](../AGENTS.md) |
+| 场景                                   | 先读                                                                                                                                           |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 部署（R2 上传、CORS、Vercel 环境变量） | [deployment.md](./deployment.md)                                                                                                               |
+| 前端架构与数据流                       | [architecture.md](./architecture.md)                                                                                                           |
+| 归档范围、v2 数据集设计与隐私边界      | [planning/archive-expansion.md](./planning/archive-expansion.md)                                                                               |
+| 文案与界面用词                         | [writing-style.md](./writing-style.md)                                                                                                         |
+| 译文的生成、校验与上传                 | [translation.md](./translation.md)                                                                                                             |
+| 数据契约（字段、清洗规则、R2 布局）    | [../scripts/docs/handoff/03_data-model.md](../scripts/docs/handoff/03_data-model.md)、[05_delivery.md](../scripts/docs/handoff/05_delivery.md) |
+| 数据流水线与抓取                       | [../scripts/README.md](../scripts/README.md)                                                                                                   |
+| 产品范围与验收标准                     | [../scripts/docs/handoff/01_PRD.md](../scripts/docs/handoff/01_PRD.md)                                                                         |
+| 待办与未决问题                         | [planning/backlog.md](./planning/backlog.md)                                                                                                   |
+| AI Agent 协作                          | [../AGENTS.md](../AGENTS.md)                                                                                                                   |
 
 ## 文档约定
 

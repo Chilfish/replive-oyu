@@ -44,6 +44,8 @@
 `scripts/translations.json`（`messageId → 译文`），`build-dataset.ts` 按 id 合并进
 `messages.json`；文件缺失或某条没有译文时，该字段不写入。
 
+译文的生成、校验与上传流程见 [translation.md](./translation.md)。
+
 界面默认只显示原文。单条译文在气泡内展开，整屏由房间头菜单的「显示译文」统一控制，
 开关状态存于 `appStore`。
 
@@ -65,31 +67,31 @@
 
 ## 模块
 
-| 路径 | 职责 |
-| --- | --- |
-| `app/lib/archive/schema.ts` | Zod schema 与推导类型，镜像数据契约 |
-| `app/lib/archive/client.ts` | URL 拼接、取数、校验、媒体路径解析 |
-| `app/lib/archive/loaders.ts` | `coreLoader` / `roomLoader` / `oshiLoader`，含会话内 memo |
-| `app/lib/archive/rows.ts` | 消息摊平成日期行 + 消息行（纯函数） |
-| `app/lib/archive/stats.ts` | 类型计数、按日/按月/按小时聚合（纯函数） |
-| `app/lib/archive/search.ts` | 文本消息字面搜索与命中片段（纯函数） |
-| `app/lib/archive/schedule.ts` | 日程类型映射、近期/往期切分、月份分组（纯函数） |
-| `app/lib/archive/video.ts` | 直播分段按 JST 日期归并为场次（纯函数） |
-| `app/lib/time.ts` | JST 日期与时间格式化（纯函数） |
-| `app/components/shared/` | 时间线、消息行、媒体查看器、搜索面板、日程列表、状态页 |
-| `vite/archive-dev-server.ts` | dev-only 本地归档服务（Vite 插件） |
+| 路径                          | 职责                                                      |
+| ----------------------------- | --------------------------------------------------------- |
+| `app/lib/archive/schema.ts`   | Zod schema 与推导类型，镜像数据契约                       |
+| `app/lib/archive/client.ts`   | URL 拼接、取数、校验、媒体路径解析                        |
+| `app/lib/archive/loaders.ts`  | `coreLoader` / `roomLoader` / `oshiLoader`，含会话内 memo |
+| `app/lib/archive/rows.ts`     | 消息摊平成日期行 + 消息行（纯函数）                       |
+| `app/lib/archive/stats.ts`    | 类型计数、按日/按月/按小时聚合（纯函数）                  |
+| `app/lib/archive/search.ts`   | 文本消息字面搜索与命中片段（纯函数）                      |
+| `app/lib/archive/schedule.ts` | 日程类型映射、近期/往期切分、月份分组（纯函数）           |
+| `app/lib/archive/video.ts`    | 直播分段按 JST 日期归并为场次（纯函数）                   |
+| `app/lib/time.ts`             | JST 日期与时间格式化（纯函数）                            |
+| `app/components/shared/`      | 时间线、消息行、媒体查看器、搜索面板、日程列表、状态页    |
+| `vite/archive-dev-server.ts`  | dev-only 本地归档服务（Vite 插件）                        |
 
 ## 路由
 
-| 路由 | 回答的问题 |
-| --- | --- |
-| `/` | 这份归档里有什么 |
-| `/r/:slug` | 她说过什么（时间线） |
-| `/r/:slug/stats` | 她的活跃节奏 |
-| `/r/:slug/media` | 她发过哪些图 |
-| `/oshi/:slug` | 这份归档里关于她有哪些内容 |
+| 路由                   | 回答的问题                   |
+| ---------------------- | ---------------------------- |
+| `/`                    | 这份归档里有什么             |
+| `/r/:slug`             | 她说过什么（时间线）         |
+| `/r/:slug/stats`       | 她的活跃节奏                 |
+| `/r/:slug/media`       | 她发过哪些图                 |
+| `/oshi/:slug`          | 这份归档里关于她有哪些内容   |
 | `/oshi/:slug/schedule` | 她最近在忙什么、过去做过什么 |
-| `/about` | 归档从哪里来 |
+| `/about`               | 归档从哪里来                 |
 
 `:slug` 是账号名（如 `/r/240y_k`、`/oshi/240y_k`），由 `app/lib/archive/slug.ts` 从
 `room.owner.username` / `user.username` 生成；取数前的 UUID 转换也在这里完成，
