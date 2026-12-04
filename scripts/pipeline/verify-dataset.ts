@@ -14,7 +14,7 @@ import { datasetPath } from "./args";
 
 const dir = datasetPath(process.argv[2], "v2");
 const read = (rel: string) => JSON.parse(fs.readFileSync(path.join(dir, rel), "utf8"));
-/** v1 没有日程/视频/私信，缺文件时按空数组处理，其余缺失照常报错。 */
+/** 缺可选文件（日程/视频/私信）时按空数组处理，其余缺失照常报错。 */
 const readList = (rel: string) => (fs.existsSync(path.join(dir, rel)) ? read(rel) : []);
 const errors: string[] = [];
 const check = (cond: any, msg: string) => {

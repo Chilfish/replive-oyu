@@ -2,11 +2,11 @@
  * 下载 archive 数据集中引用的全部原始媒体（master 存档）。
  * 签名 URL 会过期，这一步必须在服务关停前跑完。
  *
- * 输入：data/archive/v1/media.json
+ * 输入：data/archive/v2/media.json
  * 输出：data/archive/media-originals/<key>.<ext>
  *       data/archive/media-originals/_download.json
  *
- * 用法：bun pipeline/fetch-media.ts [--limit N] [--concurrency 6] [--force]
+ * 用法：bun pipeline/fetch-media.ts [--dataset v2] [--limit N] [--concurrency 6] [--force]
  */
 
 import * as fs from "node:fs";
@@ -14,7 +14,7 @@ import * as path from "node:path";
 import * as crypto from "node:crypto";
 import { archivePath, arg, datasetPath, flag } from "./args";
 
-const dataset = datasetPath(arg("--dataset"), "v1");
+const dataset = datasetPath(arg("--dataset"), "v2");
 const outDir = archivePath(arg("--out"), "media-originals");
 const concurrency = Number(arg("--concurrency") ?? 6);
 const limit = Number(arg("--limit") ?? 0) || Infinity;

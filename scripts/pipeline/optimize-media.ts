@@ -1,7 +1,7 @@
 /**
  * 把原始媒体（master）优化成网页可直接消费的版本。
  *
- * 输入：data/archive/media-originals/ + data/archive/v1/media.json
+ * 输入：data/archive/media-originals/ + data/archive/v2/media.json
  * 输出：data/archive/media-public/
  *   <key>-1600.webp   长边 ≤1600 的展示图（消息图片 / 背景 / 封面）
  *   <key>-400.webp    时间线缩略图
@@ -10,7 +10,9 @@
  *   index.json        key -> 各变体文件、字节数、尺寸
  *
  * 依赖：ImageMagick（magick）、ffmpeg
- * 用法：bun pipeline/optimize-media.ts [--limit N] [--force]
+ * 用法：bun pipeline/optimize-media.ts [--dataset v2] [--limit N] [--force] [--no-prune]
+ *
+ * 默认会删除数据集不再引用的变体文件与索引项，保证 media-public 与 media.json 一致。
  */
 
 import * as fs from "node:fs";
@@ -18,9 +20,10 @@ import * as path from "node:path";
 import { ARCHIVE_DIR, arg, datasetPath, flag } from "./args";
 
 const force = flag("--force");
+const prune = !flag("--no-prune");
 const limit = Number(arg("--limit") ?? 0) || Infinity;
 
-const dataset = datasetPath(arg("--dataset"), "v1");
+const dataset = datasetPath(arg("--dataset"), "v2");
 const masterDir = path.join(ARCHIVE_DIR, "media-originals");
 const outDir = path.join(ARCHIVE_DIR, "media-public");
 const indexFile = path.join(outDir, "index.json");
@@ -124,6 +127,28 @@ for (const entry of jobs) {
 }
 
 fs.writeFileSync(indexFile, JSON.stringify(index, null, 2));
+
+/** 清理数据集已不引用的变体文件与索引项；半量运行（--limit）不清理，避免误删待处理项。 */
+if (prune && limit === Infinity) {
+  const referenced = new Set<string>();
+  for (const entry of media) {
+    for (const size of ["1600", "400", "256"]) if (index[entry.key]?.[size]) referenced.add(index[entry.key][size].file);
+    if (index[entry.key]?.video) referenced.add(index[entry.key].video.file);
+  }
+  let removed = 0;
+  for (const name of fs.readdirSync(outDir)) {
+    if (name === "index.json" || referenced.has(name)) continue;
+    fs.rmSync(path.join(outDir, name), { force: true });
+    removed++;
+  }
+  const mediaKeys = new Set(media.map((m) => m.key));
+  for (const key of Object.keys(index)) if (!mediaKeys.has(key)) delete index[key];
+  if (removed) {
+    fs.writeFileSync(indexFile, JSON.stringify(index, null, 2));
+    console.log(`清理 ${removed} 个未引用文件`);
+  }
+}
+
 const VARIANT_KEYS = ["1600", "400", "256", "video"];
 const totalOut = Object.values(index).reduce(
   (n: number, r: any) => n + VARIANT_KEYS.reduce((m, k) => m + (r[k]?.bytes ?? 0), 0),
