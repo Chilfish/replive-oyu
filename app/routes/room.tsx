@@ -1,5 +1,4 @@
-import type { Route } from './+types/room'
-import { Info, SearchIcon } from 'lucide-react'
+import { EllipsisIcon, Info, LinkIcon, MoonIcon, SearchIcon, SunIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useSearchParams } from 'react-router'
 import { UserAvatar } from '~/components/shared/media'
@@ -8,17 +7,37 @@ import { SearchPanel } from '~/components/shared/search-panel'
 import { LoadError } from '~/components/shared/states'
 import type { TimelineHandle } from '~/components/shared/timeline'
 import { Button } from '~/components/ui/button'
+import {
+  Menu,
+  MenuItem,
+  MenuPopup,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTrigger,
+} from '~/components/ui/menu'
 import { SegmentedControl, SegmentedControlItem } from '~/components/ui/segmented-control'
+import { toastManager } from '~/components/ui/toast'
+import { useResolvedTheme } from '~/hooks/use-theme'
 import type { LightboxState, RoomOutletContext } from '~/lib/archive/context'
-import { createMediaTools } from '~/lib/archive/media'
 import { roomLoader } from '~/lib/archive/loaders'
+import { createMediaTools } from '~/lib/archive/media'
 import { generateSEOMeta } from '~/lib/seo'
+import type { Theme } from '~/stores/appConfig'
+import { useAppConfigStore } from '~/stores/appConfig'
+import type { Route } from './+types/room'
 
 const TABS = [
   { to: '', label: '时间线' },
   { to: 'stats', label: '统计' },
   { to: 'media', label: '媒体' },
 ] as const
+
+const THEMES: { value: Theme; label: string }[] = [
+  { value: 'light', label: '浅色' },
+  { value: 'dark', label: '深色' },
+  { value: 'system', label: '跟随系统' },
+]
 
 export function meta(_: Route.MetaArgs) {
   return generateSEOMeta({ title: '聊天记录' })
@@ -35,19 +54,29 @@ export default function RoomLayout({ loaderData }: Route.ComponentProps) {
   const [lightbox, setLightbox] = useState<LightboxState | null>(null)
   const timelineRef = useRef<TimelineHandle>(null)
   const lookup = createMediaTools(media)
+  const theme = useAppConfigStore((state) => state.theme)
+  const setTheme = useAppConfigStore((state) => state.setTheme)
+  const resolvedTheme = useResolvedTheme()
+  const isDark = resolvedTheme === 'dark'
 
   const openSearch = useCallback(() => {
-    setSearchParams((prev) => {
-      prev.set('q', '')
-      return prev
-    }, { replace: true })
+    setSearchParams(
+      (prev) => {
+        prev.set('q', '')
+        return prev
+      },
+      { replace: true },
+    )
   }, [setSearchParams])
 
   const closeSearch = useCallback(() => {
-    setSearchParams((prev) => {
-      prev.delete('q')
-      return prev
-    }, { replace: true })
+    setSearchParams(
+      (prev) => {
+        prev.delete('q')
+        return prev
+      },
+      { replace: true },
+    )
   }, [setSearchParams])
 
   useEffect(() => {
@@ -61,42 +90,64 @@ export default function RoomLayout({ loaderData }: Route.ComponentProps) {
     return () => window.removeEventListener('keydown', onKeydown)
   }, [openSearch])
 
-  if (error || !room || !data)
-    return <LoadError message={error ?? '房间不存在'} />
+  if (error || !room || !data) return <LoadError message={error ?? '房间不存在'} />
 
+  const mediaMessages = data.messages.filter((message) => message.type === 'image' || message.type === 'video')
   const base = `/r/${room.id}`
   const context: RoomOutletContext = {
     room,
     data,
+    media,
     lookup,
     timelineRef,
     openLightbox: setLightbox,
   }
 
-  return (
-    <div className="flex h-svh flex-col bg-background">
-      <header className="flex shrink-0 items-center gap-3 border-b px-4 py-2">
-        <Link aria-label="返回首页" className="flex min-w-0 items-center gap-2" to="/">
-          <UserAvatar className="size-9" lookup={lookup} user={room.owner} />
-          <span className="truncate font-medium text-sm">{room.owner?.displayName ?? 'Replive'}</span>
-        </Link>
-        <span className="ms-auto flex items-center gap-1">
-          <Button aria-label="搜索消息" onClick={openSearch} size="icon-sm" variant="ghost">
-            <SearchIcon aria-hidden="true" />
-          </Button>
-          <Button aria-label="关于归档" render={<Link to="/about" />} size="icon-sm" variant="ghost">
-            <Info aria-hidden="true" />
-          </Button>
-        </span>
-      </header>
+  async function copyRoomLink() {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}${base}`)
+      toastManager.add({
+        title: '已复制房间链接',
+        type: 'success',
+        timeout: 2400,
+      })
+    } catch {
+      toastManager.add({
+        title: '复制失败，请检查浏览器剪贴板权限',
+        type: 'error',
+        timeout: 3600,
+      })
+    }
+  }
 
-      <nav aria-label="房间视图" className="shrink-0 px-4 py-2">
-        <SegmentedControl>
+  function toggleTheme() {
+    setTheme(isDark ? 'light' : 'dark')
+  }
+
+  return (
+    <div className="flex h-svh flex-col bg-canvas">
+      <header className="flex shrink-0 items-center gap-2 border-b bg-background/85 px-3 py-2 backdrop-blur supports-backdrop-filter:bg-background/72 sm:px-4">
+        <Link
+          aria-label={`返回 ${room.owner?.displayName ?? 'Replive'} 的资料`}
+          className="flex min-w-0 items-center gap-2 rounded-lg pe-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          to="/"
+        >
+          <UserAvatar className="size-8" lookup={lookup} user={room.owner} />
+          <span className="min-w-0">
+            <span className="block truncate font-medium text-sm leading-tight">
+              {room.owner?.displayName ?? 'Replive'}
+            </span>
+            <span className="block text-muted-foreground text-xs leading-tight tabular-nums">
+              {room.messageCount.toLocaleString('zh-CN')}
+              {' 条消息'}
+            </span>
+          </span>
+        </Link>
+
+        <SegmentedControl className="ms-auto sm:ms-2">
           {TABS.map((tab) => {
             const href = tab.to === '' ? base : `${base}/${tab.to}`
-            const active = tab.to === ''
-              ? pathname === base || pathname === `${base}/`
-              : pathname === href
+            const active = tab.to === '' ? pathname === base || pathname === `${base}/` : pathname === href
             return (
               <SegmentedControlItem
                 aria-current={active ? 'page' : undefined}
@@ -108,19 +159,70 @@ export default function RoomLayout({ loaderData }: Route.ComponentProps) {
             )
           })}
         </SegmentedControl>
-      </nav>
+
+        <div className="flex shrink-0 items-center gap-0.5">
+          <Button aria-label="搜索消息" onClick={openSearch} size="icon-sm" variant="ghost">
+            <SearchIcon aria-hidden="true" />
+          </Button>
+          <Button
+            aria-label={isDark ? '切换到浅色' : '切换到深色'}
+            onClick={toggleTheme}
+            size="icon-sm"
+            variant="ghost"
+          >
+            {isDark ? <SunIcon aria-hidden="true" /> : <MoonIcon aria-hidden="true" />}
+          </Button>
+          <Menu>
+            <MenuTrigger render={<Button aria-label="更多操作" size="icon-sm" variant="ghost" />}>
+              <EllipsisIcon aria-hidden="true" />
+            </MenuTrigger>
+            <MenuPopup align="end" sideOffset={6}>
+              <MenuItem onClick={copyRoomLink}>
+                <LinkIcon aria-hidden="true" />
+                复制房间链接
+              </MenuItem>
+              <MenuSeparator />
+              <MenuRadioGroup onValueChange={(value) => setTheme(value as Theme)} value={theme}>
+                {THEMES.map((item) => (
+                  <MenuRadioItem key={item.value} value={item.value}>
+                    {item.label}
+                  </MenuRadioItem>
+                ))}
+              </MenuRadioGroup>
+              <MenuSeparator />
+              <MenuItem render={<Link to="/about" />}>
+                <Info aria-hidden="true" />
+                关于归档
+              </MenuItem>
+            </MenuPopup>
+          </Menu>
+        </div>
+      </header>
 
       <main className="flex min-h-0 flex-1 flex-col">
-        <Outlet context={{ ...context, timelineRef }} />
+        <Outlet context={context} />
       </main>
 
       <SearchPanel
         messages={data.messages}
         onClose={closeSearch}
-        onSelect={message => timelineRef.current?.scrollToMessage(message.id)}
+        onSelect={(message) => {
+          timelineRef.current?.scrollToMessage(message.id)
+        }}
         open={searchParams.has('q')}
       />
-      <MediaLightbox lookup={lookup} onClose={() => setLightbox(null)} state={lightbox} />
+      <MediaLightbox
+        lookup={lookup}
+        messages={mediaMessages}
+        onClose={() => setLightbox(null)}
+        onNavigate={(message) =>
+          setLightbox({
+            kind: message.type === 'video' ? 'video' : 'image',
+            message,
+          })
+        }
+        state={lightbox}
+      />
     </div>
   )
 }

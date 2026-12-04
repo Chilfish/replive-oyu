@@ -1,18 +1,19 @@
-import type { Route } from './+types/home'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, CalendarDaysIcon, ImagesIcon } from 'lucide-react'
 import { Link } from 'react-router'
-import { LoadError } from '~/components/shared/states'
 import { UserAvatar } from '~/components/shared/media'
-import { Button } from '~/components/ui/button'
+import { LoadError } from '~/components/shared/states'
 import { coreLoader } from '~/lib/archive/loaders'
+import type { MediaTools } from '~/lib/archive/media'
 import { createMediaTools } from '~/lib/archive/media'
-import { generateSEOMeta } from '~/lib/seo'
+import type { Room } from '~/lib/archive/schema'
+import { generateSEOMeta, siteConfig } from '~/lib/seo'
 import { dateLabel } from '~/lib/time'
+import type { Route } from './+types/home'
 
 export function meta(_: Route.MetaArgs) {
   return generateSEOMeta({
     title: '聊天记录归档',
-    description: '声优 Replive 付费聊天记录的只读归档。',
+    description: siteConfig.description,
   })
 }
 
@@ -23,41 +24,87 @@ export async function clientLoader(_: Route.ClientLoaderArgs) {
 export default function Home({ loaderData }: Route.ComponentProps) {
   const { core, media, error } = loaderData
 
-  if (error || !core)
-    return <LoadError message={error ?? '未知错误'} />
-
-  const room = core.rooms[0]
-  if (!room)
-    return <LoadError message="归档数据中没有房间。" />
+  if (error || !core) return <LoadError message={error ?? '未知错误'} />
 
   const lookup = createMediaTools(media)
+  const rooms = core.rooms.filter((room) => room.messageCount > 0)
+
+  if (!rooms.length) return <LoadError message="归档数据中没有房间。" />
 
   return (
-    <main className="mx-auto flex min-h-svh w-full max-w-xl flex-col justify-center gap-8 px-5 py-12">
-      <div className="flex flex-col gap-1">
-        <h1 className="font-heading font-semibold text-2xl">
-          {`${room.owner?.displayName ?? 'Replive'}的聊天记录`}
-        </h1>
-        <p className="text-muted-foreground">
-          {room.firstMessageDate
-            ? `${room.messageCount.toLocaleString('zh-CN')} 条消息，${dateLabel(room.firstMessageDate)} 起`
-            : `${room.messageCount.toLocaleString('zh-CN')} 条消息`}
-        </p>
-      </div>
+    <div className="min-h-svh bg-canvas">
+      <main className="mx-auto flex min-h-svh w-full max-w-2xl flex-col gap-8 px-5 py-8 sm:py-12">
+        <header className="flex flex-col gap-1.5">
+          <h1 className="font-heading font-semibold text-2xl tracking-tight">聊天记录归档</h1>
+          <p className="text-muted-foreground">
+            {`${core.manifest.counts.messages.toLocaleString('zh-CN')} 条消息，${core.manifest.stats.daysWithMessages} 天`}
+          </p>
+        </header>
 
-      <div className="flex items-center gap-3">
-        <UserAvatar className="size-12" lookup={lookup} user={room.owner} />
-        <Button render={<Link to={`/r/${room.id}`} />} size="lg">
-          打开时间线
-          <ArrowRight aria-hidden="true" />
-        </Button>
-      </div>
+        <ul className="flex flex-col gap-3">
+          {rooms.map((room) => (
+            <li key={room.id}>
+              <RoomCard lookup={lookup} room={room} />
+            </li>
+          ))}
+        </ul>
 
-      <p className="text-muted-foreground text-xs">
-        非官方存档，内容版权归原作者所有。
-        <Link className="ms-1 underline underline-offset-2 hover:text-foreground" to="/about">关于归档</Link>
-      </p>
-    </main>
+        <footer className="mt-auto flex items-center justify-between gap-3 border-t pt-4 text-muted-foreground text-xs">
+          <p>非官方存档，内容版权归原作者所有。</p>
+          <Link className="shrink-0 underline underline-offset-2 hover:text-foreground" to="/about">
+            关于归档
+          </Link>
+        </footer>
+      </main>
+    </div>
   )
 }
 
+function RoomCard({ room, lookup }: { room: Room; lookup: MediaTools }) {
+  const name = room.owner?.displayName ?? 'Replive'
+  return (
+    <Link
+      className="group flex flex-col gap-4 rounded-2xl border bg-card p-4 outline-none transition-colors hover:border-foreground/20 focus-visible:ring-2 focus-visible:ring-ring sm:p-5"
+      to={`/r/${room.id}`}
+    >
+      <div className="flex items-center gap-3">
+        <UserAvatar className="size-12" lookup={lookup} user={room.owner} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-medium">{name}</p>
+          <p className="text-muted-foreground text-sm">
+            {room.owner?.username ? `@${room.owner.username}` : '只读归档'}
+          </p>
+        </div>
+        <ArrowRight
+          aria-hidden="true"
+          className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+        />
+      </div>
+
+      <p className="text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
+        {room.owner?.bio?.split('\n').filter(Boolean).slice(0, 3).join(' ')}
+      </p>
+
+      <dl className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-muted-foreground">
+        <div className="flex items-center gap-1.5">
+          <dt className="sr-only">消息数</dt>
+          <dd className="tabular-nums">{room.messageCount.toLocaleString('zh-CN')} 条消息</dd>
+        </div>
+        {room.firstMessageDate && room.lastMessageDate && (
+          <div className="flex items-center gap-1.5">
+            <CalendarDaysIcon aria-hidden="true" className="size-3.5" />
+            <dt className="sr-only">时间范围</dt>
+            <dd>{`${dateLabel(room.firstMessageDate)} 起`}</dd>
+          </div>
+        )}
+        {room.mediaCount && (
+          <div className="flex items-center gap-1.5">
+            <ImagesIcon aria-hidden="true" className="size-3.5" />
+            <dt className="sr-only">媒体</dt>
+            <dd className="tabular-nums">{room.mediaCount.images + room.mediaCount.videos} 个媒体</dd>
+          </div>
+        )}
+      </dl>
+    </Link>
+  )
+}
