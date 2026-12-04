@@ -1,64 +1,49 @@
 import { ArrowUpRightIcon } from 'lucide-react'
 import { useMemo } from 'react'
 import { Badge } from '~/components/ui/badge'
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from '~/components/ui/select'
 import type { MediaLookup } from '~/lib/archive/context'
-import type { ScheduleFilter } from '~/lib/archive/schedule'
-import { groupByMonth, SCHEDULE_KIND_LABEL, SCHEDULE_KIND_ORDER, scheduleKind } from '~/lib/archive/schedule'
+import { groupByMonth, SCHEDULE_KIND_LABEL, scheduleKind } from '~/lib/archive/schedule'
 import type { MediaEntry, Schedule } from '~/lib/archive/schema'
 import { jstDate, jstTime } from '~/lib/time'
 import { cn } from '~/lib/utils'
 
 interface ScheduleListProps {
+  /** 已按展示顺序排好：近期升序，往期倒序。 */
   items: Schedule[]
   lookup: MediaLookup
-  counts: Record<ScheduleFilter, number>
-  filter: ScheduleFilter
-  onFilterChange: (filter: ScheduleFilter) => void
+  /** 是否按月份分组并显示月份标题。单月视图不需要再分组。 */
+  grouped?: boolean
 }
 
-/** 按月分组的日程列表。筛选写进 URL，切换不离开这一屏。 */
-export function ScheduleList({ items, lookup, counts, filter, onFilterChange }: ScheduleListProps) {
+/** 日程列表。排序、筛选与月份范围由页面负责。 */
+export function ScheduleList({ items, lookup, grouped = true }: ScheduleListProps) {
   const months = useMemo(() => groupByMonth(items), [items])
+
+  if (!grouped) {
+    return <ScheduleRows items={items} lookup={lookup} />
+  }
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-muted-foreground text-sm tabular-nums">{`${counts.all} 条日程`}</p>
-        <Select onValueChange={(value) => onFilterChange(value as ScheduleFilter)} value={filter}>
-          <SelectTrigger aria-label="按类型筛选" className="w-40" size="sm">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectPopup>
-            <SelectItem value="all">{`全部 ${counts.all}`}</SelectItem>
-            {SCHEDULE_KIND_ORDER.map((kind) => (
-              <SelectItem disabled={!counts[kind]} key={kind} value={kind}>
-                {`${SCHEDULE_KIND_LABEL[kind]} ${counts[kind]}`}
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
-      </div>
-
-      {months.length === 0 ? (
-        <p className="rounded-xl border bg-card px-4 py-8 text-center text-muted-foreground text-sm">
-          这个类型没有日程。
-        </p>
-      ) : (
-        months.map((month) => (
-          <section className="flex flex-col gap-2" key={month.month}>
-            <h2 className="font-medium text-muted-foreground text-xs tabular-nums">{month.label}</h2>
-            <ul className="overflow-hidden rounded-xl border bg-card">
-              {month.items.map((item, index) => (
-                <li className={cn(index > 0 && 'border-t')} key={item.id}>
-                  <ScheduleRow item={item} lookup={lookup} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
-      )}
+      {months.map((month) => (
+        <section className="flex flex-col gap-2" key={month.month}>
+          <h2 className="font-medium text-muted-foreground text-xs tabular-nums">{month.label}</h2>
+          <ScheduleRows items={month.items} lookup={lookup} />
+        </section>
+      ))}
     </div>
+  )
+}
+
+function ScheduleRows({ items, lookup }: { items: Schedule[]; lookup: MediaLookup }) {
+  return (
+    <ul className="overflow-hidden rounded-xl border bg-card">
+      {items.map((item, index) => (
+        <li className={cn(index > 0 && 'border-t')} key={item.id}>
+          <ScheduleRow item={item} lookup={lookup} />
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -68,6 +53,8 @@ function ScheduleRow({ item, lookup }: { item: Schedule; lookup: MediaLookup }) 
   const time = jstTime(Date.parse(item.startAt))
   const cover = lookup.entryOf(item.coverUrl)
   const platformLink = item.platform && /^https?:\/\//.test(item.platform) ? item.platform : undefined
+  // 备注首行多为台名或场馆，第二行才是节目说明；只取一行，避免把整段宣传文本摊开。
+  const noteLine = item.note?.split('\n').find(Boolean)
 
   return (
     <div className="flex items-start gap-3 px-3 py-3 sm:gap-4 sm:px-4">
@@ -76,21 +63,22 @@ function ScheduleRow({ item, lookup }: { item: Schedule; lookup: MediaLookup }) 
         <span className="text-muted-foreground text-xs leading-none">{time}</span>
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex items-start justify-between gap-2">
-          <p className="min-w-0 text-sm leading-snug [overflow-wrap:anywhere]">{item.title ?? '（无标题）'}</p>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <p className="min-w-0 text-sm leading-snug [overflow-wrap:anywhere]">{item.title ?? '（无标题）'}</p>
+
+        <div className="flex min-w-0 items-center gap-1.5">
           <Badge className="shrink-0" size="sm" variant={kind === 'stream' ? 'info' : 'outline'}>
             {SCHEDULE_KIND_LABEL[kind]}
           </Badge>
-        </div>
-
-        {item.platform && !platformLink && <p className="text-muted-foreground text-xs">{item.platform}</p>}
-        {item.note && <p className="line-clamp-2 text-muted-foreground text-xs leading-relaxed">{item.note}</p>}
-
-        <div className="flex items-center gap-3">
+          {!platformLink && item.platform && (
+            <span className="truncate text-muted-foreground text-xs">{item.platform}</span>
+          )}
+          {noteLine && !/^https?:/.test(noteLine) && !item.platform && (
+            <span className="truncate text-muted-foreground text-xs">{noteLine}</span>
+          )}
           {platformLink && (
             <a
-              className="inline-flex items-center gap-1 text-primary text-xs underline underline-offset-2"
+              className="inline-flex shrink-0 items-center gap-0.5 text-primary text-xs underline underline-offset-2"
               href={platformLink}
               rel="noopener noreferrer"
               target="_blank"
@@ -99,7 +87,6 @@ function ScheduleRow({ item, lookup }: { item: Schedule; lookup: MediaLookup }) 
               <ArrowUpRightIcon aria-hidden="true" className="size-3" />
             </a>
           )}
-          {item.estimated && <span className="text-muted-foreground text-xs">预定</span>}
         </div>
       </div>
 
