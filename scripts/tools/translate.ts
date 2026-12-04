@@ -163,6 +163,46 @@ function merge() {
   console.log("下一步：bun pipeline/build-dataset.ts --out v2 && bun pipeline/verify-dataset.ts v2");
 }
 
+/**
+ * 术语与体例闸门：扫全量译文，命中即失败。
+ * 词表是「已经踩过的坑」，新增错译复盘后补进来。
+ */
+function lint() {
+  const tr = JSON.parse(fs.readFileSync(TRANSLATIONS, "utf8")) as Record<string, string>;
+  const rules: { name: string; test: (z: string) => boolean; hint: string }[] = [
+    { name: "占位符泄漏", test: (z) => /Chilfish/i.test(z), hint: "○○さん 占位符被写成真名" },
+    { name: "繁体字", test: (z) => /[裡們麼這說時會對於個從來說為與國學實現發開關點樣種經過還進頭覺東車問間讓給見話語讀寫買賣錢聽聲邊區醫藥衛務員團氣電網線認識記憶習]/.test(z), hint: "简繁混用" },
+    { name: "〜的状态", test: (z) => /(?<!在)的状态/.test(z), hint: "になっている 直译（「现在的状态」属正常）" },
+    { name: "なう 语序", test: (z) => /[\u4e00-\u9fa5]$/.test(z) && /现在$/.test(z) && !/^现在/.test(z), hint: "なう 应前置「现在正在…」" },
+    { name: "爆裂地", test: (z) => /爆裂/.test(z), hint: "爆裂=超/非常" },
+    { name: "整体/推拿", test: (z) => /整体/.test(z), hint: "整体（せいたい）=推拿/正骨" },
+    { name: "寄衣处", test: (z) => /寄衣处/.test(z), hint: "クローク=寄存处" },
+    { name: "糖质", test: (z) => /糖质/.test(z), hint: "糖質=糖分/碳水" },
+    { name: "确定申告", test: (z) => /确定申告/.test(z), hint: "確定申告=个税申报" },
+    { name: "拘束时间", test: (z) => /拘束时间/.test(z), hint: "拘束時間=在场时间" },
+    { name: "本篇", test: (z) => /本篇/.test(z), hint: "本編=正式环节/正片" },
+    { name: "收录", test: (z) => /收录/.test(z), hint: "収録=录制" },
+    { name: "台本", test: (z) => /台本/.test(z), hint: "台本=剧本" },
+    { name: "初心者", test: (z) => /初心者/.test(z), hint: "初心者=新手" },
+    { name: "哈皮", test: (z) => /哈皮/.test(z), hint: "ハピ=开心" },
+    { name: "小悠玲凤", test: (z) => /小悠玲凤/.test(z), hint: "おゆれお 保留原文" },
+    { name: "小悠啾啾", test: (z) => /小悠啾啾/.test(z), hint: "おゆちゅーぶ 保留原文" },
+    { name: "咕噜米库", test: (z) => /咕噜米库/.test(z), hint: "グルミク 保留原文" },
+  ];
+  const problems: string[] = [];
+  for (const [id, z] of Object.entries(tr)) {
+    for (const r of rules) {
+      if (r.test(z)) problems.push(`${id.slice(0, 8)} ${r.name}：${r.hint}`);
+    }
+  }
+  if (problems.length) {
+    console.error(`术语闸门失败 ${problems.length} 项：`);
+    for (const p of problems) console.error(" -", p);
+    process.exit(1);
+  }
+  console.log(`术语闸门通过（${Object.keys(tr).length} 条）`);
+}
+
 /** 只含数据集的发布清单，manifest.json 排最后。 */
 function subsetManifest() {
   const m = JSON.parse(fs.readFileSync(PUBLISH_MANIFEST, "utf8"));
@@ -192,6 +232,9 @@ switch (command) {
   case "merge":
     merge();
     break;
+  case "lint":
+    lint();
+    break;
   case "subset-manifest":
     subsetManifest();
     break;
@@ -202,6 +245,7 @@ switch (command) {
         "  pending --room <roomId> [--dataset v2]",
         "  check [--batches b1,b2] [--dir <dir>]",
         "  merge [--batches b1,b2] [--dir <dir>]",
+        "  lint        术语与体例闸门（扫全量译文）",
         "  subset-manifest",
       ].join("\n"),
     );
