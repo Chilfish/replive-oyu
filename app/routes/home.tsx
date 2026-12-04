@@ -136,7 +136,7 @@ function OshiCard({ oshi, lookup }: { oshi: Oshi; lookup: MediaTools }) {
       <UserAvatar className="size-12" lookup={lookup} user={{ ...oshi, avatar: oshi.avatar ?? undefined }} />
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{oshi.name ?? '艺人'}</p>
-        <p className="text-muted-foreground text-sm">查看日程与直播回顾</p>
+        <p className="text-muted-foreground text-sm">日程与直播回顾</p>
       </div>
       <ArrowRight
         aria-hidden="true"
