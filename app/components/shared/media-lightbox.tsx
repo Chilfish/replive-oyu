@@ -50,20 +50,21 @@ export function MediaLightbox({ state, lookup, messages = [], onNavigate, onClos
     <Dialog onOpenChange={(value) => !value && onClose()} open={Boolean(state)}>
       <DialogPopup
         bottomStickOnMobile={false}
-        className="max-w-none overflow-hidden border-border/60 bg-background shadow-lg/5 before:hidden"
+        className="w-fit max-w-[min(94vw,72rem)] overflow-hidden border-border/60 bg-background shadow-lg/5 before:hidden"
+        closeProps={{ className: 'absolute end-2 top-2 bg-background/85 backdrop-blur-sm hover:bg-background' }}
         showCloseButton
       >
-        <div className="relative flex w-[min(94vw,72rem)] items-center justify-center">
+        <div className="relative flex items-center justify-center">
           {imageSrc && (
             <img
               alt={alt}
-              className="max-h-[86svh] w-auto max-w-full rounded-lg object-contain"
+              className="block max-h-[86svh] max-w-[min(94vw,72rem)] object-contain"
               decoding="async"
               src={imageSrc}
             />
           )}
           {state?.kind === 'image' && !imageSrc && (
-            <p className="rounded-lg bg-background px-4 py-6 text-muted-foreground text-sm">原始图片已失效</p>
+            <p className="bg-background px-4 py-6 text-muted-foreground text-sm">原始图片已失效</p>
           )}
           {videoSrc && (
             // 归档素材没有字幕文件，源数据未提供。
@@ -71,7 +72,7 @@ export function MediaLightbox({ state, lookup, messages = [], onNavigate, onClos
             <video
               aria-label={message ? `视频消息 ${dateShort(message.date)}` : '视频'}
               autoPlay
-              className="max-h-[86svh] w-full rounded-lg bg-black"
+              className="block max-h-[86svh] w-full max-w-[min(94vw,72rem)] bg-black"
               controls
               playsInline
               preload="metadata"
@@ -79,15 +80,15 @@ export function MediaLightbox({ state, lookup, messages = [], onNavigate, onClos
             />
           )}
           {state?.kind === 'video' && !videoSrc && (
-            <p className="rounded-lg bg-background px-4 py-6 text-muted-foreground text-sm">原始视频已失效</p>
+            <p className="bg-background px-4 py-6 text-muted-foreground text-sm">原始视频已失效</p>
           )}
 
           {messages.length > 1 && (
             <>
-              <NavButton aria-label="上一张" className="-start-12" disabled={!previous} onClick={() => go(previous)}>
+              <NavButton aria-label="上一张" className="start-3" disabled={!previous} onClick={() => go(previous)}>
                 <ChevronLeftIcon aria-hidden="true" />
               </NavButton>
-              <NavButton aria-label="下一张" className="-end-12" disabled={!next} onClick={() => go(next)}>
+              <NavButton aria-label="下一张" className="end-3" disabled={!next} onClick={() => go(next)}>
                 <ChevronRightIcon aria-hidden="true" />
               </NavButton>
             </>

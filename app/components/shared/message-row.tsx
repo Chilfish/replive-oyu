@@ -52,6 +52,8 @@ export function MessageRow({
   const thumb = lookup.entryOf(message.media?.thumbnail)
   const video = lookup.entryOf(message.media?.video)
   const translation = message.translation
+  // 纯媒体消息让图片自己撑满气泡：保留内边距会在图外加一圈白框。
+  const mediaOnly = (message.type === 'image' || message.type === 'video') && !(translation && translationOpen)
 
   return (
     <ContextMenu>
@@ -83,8 +85,9 @@ export function MessageRow({
           <div className="flex items-end gap-1.5">
             <div
               className={cn(
-                'w-fit max-w-[min(100%,36rem)] rounded-xl rounded-ss-sm bg-card px-3.5 py-2 text-sm/relaxed ring-1 ring-border/70',
+                'w-fit max-w-[min(100%,36rem)] rounded-xl rounded-ss-sm bg-card text-sm/relaxed ring-1 ring-border/70',
                 'transition-shadow group-hover/msg:ring-border',
+                mediaOnly ? 'overflow-hidden p-0' : 'px-3.5 py-2',
               )}
             >
               {message.type === 'text' && message.text && <MessageText text={message.text} />}
@@ -99,7 +102,7 @@ export function MessageRow({
               {message.type === 'image' && (
                 <MediaThumb
                   alt={`图片消息 ${jstTime(message.ts)}`}
-                  className="w-[min(100%,20rem)]"
+                  className="w-80 max-w-full"
                   height={image?.height}
                   onClick={() => onOpenLightbox({ kind: 'image', message })}
                   src1600={lookup.src(image, 'w1600')}
@@ -110,7 +113,7 @@ export function MessageRow({
               {message.type === 'video' && (
                 <button
                   aria-label="播放视频"
-                  className="relative block w-[min(100%,20rem)] overflow-hidden rounded-lg bg-muted"
+                  className="relative block w-80 max-w-full overflow-hidden bg-muted"
                   onClick={() => video && onOpenLightbox({ kind: 'video', message })}
                   style={{
                     aspectRatio: `${thumb?.width ?? 16} / ${thumb?.height ?? 9}`,
