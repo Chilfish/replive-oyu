@@ -33,7 +33,7 @@ https://data.example.com/archive/v2/rooms/d155.../messages.json
 https://data.example.com/archive/media/f5697ee4212db752-400.webp
 ```
 
-`v2` 数据集 13 个文件 1.7 MB（`schedules.json` 920 KB 占大头，消息 gzip 130 KB）；媒体 363 个文件 102 MB（按需）。发布清单共 376 个对象。
+`v2` 数据集 13 个文件 1.7 MB（`schedules.json` 920 KB 占大头，消息 gzip 131 KB）；媒体 359 个文件 101.5 MB（按需）。发布清单共 372 个对象。
 
 ## 2. HTTP 头
 
@@ -108,7 +108,7 @@ export const onRequest: PagesFunction<{ ARCHIVE: R2Bucket }> = async ({ params, 
 | 媒体 | 默认只走 HTTP 缓存；「缓存全部图片」把 `media.json` 中 `kind=message-image` 的 `w1600`（或 `w400`）写入 Cache Storage |
 | 离线 | Service Worker 预缓存 app shell + core JSON；房间数据首次访问后再可离线 |
 | 进度 | 「缓存全部图片」按 `bytes` 汇总（`media.json` 已提供），显示 已完成/总量 |
-| 内存 | 1463 条消息直接驻留；不需要分页/窗口淘汰 |
+| 内存 | 1467 条消息直接驻留；不需要分页/窗口淘汰 |
 
 建议的 IndexedDB 结构：
 

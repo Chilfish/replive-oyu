@@ -8,12 +8,12 @@
 │ data/dump/<ts>/           原始抓取           │      │  Cloudflare Pages（SPA）           │
 │        │                                     │      │   /           房间列表             │
 │        ├─ pipeline/build-dataset.ts          │      │   /r/:id      时间线               │
-│        │      → data/archive/v1/*.json       │      │   /r/:id/stats  /media  /about     │
+│        │      → data/archive/v2/*.json       │      │   /r/:id/stats  /media  /about     │
 │        │                                     │      │        │  fetch (JSON/WebP/MP4)   │
 │        ├─ pipeline/fetch-media.ts            │      │        ▼                          │
 │        │      → media-originals（master）     │      │  Cloudflare R2（公开读）           │
-│        │                                     │      │   /archive/v1/manifest.json        │
-│        ├─ pipeline/optimize-media.ts         │      │   /archive/v1/rooms/...            │
+│        │                                     │      │   /archive/v2/manifest.json        │
+│        ├─ pipeline/optimize-media.ts         │      │   /archive/v2/rooms/...            │
 │        │      → media-public（WebP/720p）     │      │   /archive/media/<key>-*.webp      │
 │        │                                     │      │   /archive/media/<key>-720.mp4     │
 │        └─ pipeline/prepare-publish.ts        │      └───────────────────────────────────┘
@@ -34,7 +34,7 @@
 | 样式 | Tailwind CSS v4 + 语义化 design token | 沿用仓库现有 Tailwind 配置；按 Apple HIG 做亮度分层 |
 | 组件 | base-ui/shadcn 现有 primitives | 复用 `components/ui/*`，不要手搓 Dialog/ScrollArea |
 | 状态 | Zustand（每个域一个 store） | 数据只读，无需复杂缓存库 |
-| 列表 | @tanstack/react-virtual | 1463 条消息必须虚拟化；支持动态高度 |
+| 列表 | @tanstack/react-virtual | 1467 条消息必须虚拟化；支持动态高度 |
 | 数据校验 | Zod | 运行时校验 manifest/数据集，防止版本漂移 |
 | 本地存储 | IndexedDB（idb 或 idb-keyval） | 存数据集 JSON（约 1 MB）与偏好 |
 | 离线 | vite-plugin-pwa / Workbox | 预缓存 app shell 与核心数据；媒体按需缓存 |
@@ -93,7 +93,7 @@ src/
 class ArchiveClient {
   constructor(private baseUrl: string) {}
 
-  async loadManifest(): Promise<Manifest>          // /v1/manifest.json，5 分钟 HTTP 缓存
+  async loadManifest(): Promise<Manifest>          // /v2/manifest.json，5 分钟 HTTP 缓存
   async loadRooms(): Promise<Room[]>
   async loadUsers(): Promise<User[]>
   async loadStats(): Promise<Stats>
@@ -150,6 +150,6 @@ class ArchiveClient {
 | --- | --- |
 | Next.js SSR/ISR | 无动态内容；增加托管复杂度与成本 |
 | 后端 API + 数据库 | 只读、数据量小；完全没必要 |
-| 把 392 MB 原图直接放上去 | 单张 3 MB，移动端不可接受；且浪费带宽 |
+| 把 495 MB 原图直接放上去 | 单张 3 MB，移动端不可接受；且浪费带宽 |
 | 单文件巨型 JSON（含 base64 媒体） | 首屏拉不动，缓存粒度差 |
-| 客户端预建全文索引 | 1463 条消息直接过滤就够快；索引反而增加体积与复杂度 |
+| 客户端预建全文索引 | 1467 条消息直接过滤就够快；索引反而增加体积与复杂度 |

@@ -51,8 +51,7 @@ VITE_DATASET_PATH=v2         ← 前端请求的路径
 ```
 
 当前默认是 `v2`：前端 `app/lib/archive/config.ts` 的兜底值、`.env.example`、以及
-`build-dataset` / `verify-dataset` / `prepare-publish` 三个脚本的默认目录都是 `v2`。
-`fetch-media`、`optimize-media` 读的是媒体清单，新旧数据集的 `media.json` 内容一致时用哪个都行，发布时显式传更稳。
+`build-dataset` / `fetch-media` / `optimize-media` / `verify-dataset` / `prepare-publish` 的默认目录都是 `v2`。
 
 ```bash
 # v2（默认）
@@ -85,7 +84,7 @@ wrangler r2 bucket create replive-archive
 | 本地目录 | R2 键 | 内容 |
 | --- | --- | --- |
 | `scripts/data/archive/v2` | `archive/v2/…` | 13 个 JSON，约 1.7 MB |
-| `scripts/data/archive/media-public` | `archive/media/…` | WebP / MP4，363 个文件，约 103 MB |
+| `scripts/data/archive/media-public` | `archive/media/…` | WebP / MP4，359 个文件，约 101.5 MB |
 
 ```bash
 cd scripts
@@ -97,8 +96,8 @@ bun pipeline/publish-r2.ts --bucket replive-archive
 ```
 
 - `prepare-publish` 读磁盘，`publish-r2` 上传前重新核对 `bytes` 与 `sha256`；不一致说明清单过期（数据集重建后没重跑），会直接拒绝上传。
-- 上传清单覆盖 `media-public` 的全部文件，与数据集版本无关。`media-originals`（母带，392 MB）**不要上传**。
-- 上传是逐对象的 `wrangler r2 object put`，376 个对象意味着 376 次进程调用，首次通常要十几分钟。中断后重跑即可，已存在的对象会被覆盖，不会产生重复。
+- 上传清单覆盖 `media-public` 的全部文件，与数据集版本无关。`media-originals`（母带，495 MB）**不要上传**。
+- 上传是逐对象的 `wrangler r2 object put`，372 个对象意味着 372 次进程调用，首次通常要十几分钟。中断后重跑即可，已存在的对象会被覆盖，不会产生重复。
 - 上传在 `--dry-run` 下只打印命令，可先核对 key 与缓存头。
 
 对象元数据由清单写入，不需要手工设置：

@@ -90,7 +90,7 @@ function search(messages: Message[], q: string) {
 }
 ```
 
-- 1463 条全量过滤即时完成；无需 debounce（可加 80ms 防抖）。
+- 1467 条全量过滤即时完成；无需 debounce（可加 80ms 防抖）。
 - 高亮：把命中文本按 needle 切片，用 `<mark>` 包裹；注意保留原始大小写。
 - 结果项显示：日期 + 时间 + 前后文摘要；点击后关闭搜索、滚动到消息、高亮。
 - 无结果时提示可尝试的类型筛选（P1：仅图片/仅视频）。
@@ -138,15 +138,15 @@ async function getJson<T>(path: string, cache = "default"): Promise<T> {
 }
 
 export async function loadCore() {
-  const manifest = await getJson<Manifest>("v1/manifest.json"); // 短缓存
+  const manifest = await getJson<Manifest>("v2/manifest.json"); // 短缓存
   const cached = await idbGet("core");
   if (cached?.datasetVersion === manifest.datasetVersion) return cached;
   const [rooms, users, oshis, stats, media] = await Promise.all([
-    getJson("v1/rooms.json"),
-    getJson("v1/users.json"),
-    getJson("v1/oshis.json"),
-    getJson("v1/stats.json"),
-    getJson("v1/media.json"),
+    getJson("v2/rooms.json"),
+    getJson("v2/users.json"),
+    getJson("v2/oshis.json"),
+    getJson("v2/stats.json"),
+    getJson("v2/media.json"),
   ]);
   const core = { datasetVersion: manifest.datasetVersion, manifest, rooms, users, oshis, stats, media };
   await idbSet("core", core);
@@ -194,7 +194,7 @@ export async function loadCore() {
 
 - 纯函数单测（Vitest）：`buildRows`、`search`、JST 日期、URL 解析、媒体 variants 回退。
 - 组件测试：MessageRow 三种类型渲染、Lightbox 键盘关闭、SearchPanel 高亮。
-- 数据契约测试：用 Zod 校验 `manifest/rooms/users/messages/media`，CI 中对 `data/archive/v1` 跑一遍。
+- 数据契约测试：用 Zod 校验 `manifest/rooms/users/messages/media`，CI 中对 `data/archive/v2` 跑一遍。
 - E2E（Playwright）：首屏加载、搜索跳转、图片打开、离线（`context.setOffline`）。
 - 性能：Lighthouse CI，断言 Performance ≥ 90、CLS < 0.1。
 

@@ -42,8 +42,10 @@ bun pipeline/verify-dataset.ts
 bun pipeline/prepare-publish.ts    # data/publish/upload-manifest.json
 ```
 
-`pipeline/` 的顺序：`fetch-subtitles` 与 `fetch-media` 先跑（都要联网），
-再 `optimize-media`、`build-dataset`、`verify-dataset`、`prepare-publish`。
+`pipeline/` 的冷启动顺序（每一步的输入都由上一步产出）：
+`build-dataset`（先产出 `media.json`）→ `fetch-subtitles` 与 `fetch-media`（联网）→
+`optimize-media`（写 `media-public/index.json`）→ 再跑一次 `build-dataset` 合并变体 →
+`verify-dataset` → `prepare-publish`。已有 `media.json` 时可以从 `fetch-media` 起。
 
 `data/token.json` 也可用环境变量代替：`REPLIVE_TOKEN=...`、`REPLIVE_GUEST_TOKEN=...`。
 
@@ -96,7 +98,7 @@ data/             运行产物（token、json、archive、dump，gitignore）
 | `bun pipeline/build-dataset.ts` | dump → `data/archive/v2` 规范化数据集 |
 | `bun pipeline/verify-dataset.ts` | 数据集完整性校验（含「只呈现艺人」边界） |
 | `bun pipeline/fetch-media.ts` | 下载原始媒体到 `media-originals`（时间敏感） |
-| `bun pipeline/optimize-media.ts` | WebP / 720p 输出到 `media-public` |
+| `bun pipeline/optimize-media.ts` | WebP / 720p 输出到 `media-public`；默认清理数据集未引用的变体（`--no-prune` 关闭） |
 | `bun pipeline/prepare-publish.ts` | 生成 `data/publish/upload-manifest.json` |
 | `bun pipeline/publish-r2.ts --bucket <name>` | 上传到 Cloudflare R2 |
 

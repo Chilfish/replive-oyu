@@ -23,7 +23,7 @@ replive/
 | 变量 | 示例 | 用途 |
 | --- | --- | --- |
 | `VITE_ARCHIVE_BASE` | `https://data.example.com/archive` | 数据集根地址（末尾不带 `/`） |
-| `VITE_DATASET_PATH` | `v1` | 数据集版本路径 |
+| `VITE_DATASET_PATH` | `v2` | 数据集版本路径 |
 | `VITE_PUBLIC_MEDIA` | （留空则 `${BASE}/media`） | 媒体根地址，便于分离域名 |
 
 本地开发由 Vite 插件提供同源 `/archive`，不需要额外配置（见 `docs/architecture.md`）。
@@ -36,13 +36,14 @@ R2 上传、CORS、缓存规则、Vercel 环境变量与排障写在仓库的 [`
 
 - R2 与 Vercel 两条链路独立；数据集改变只需重传数据，换版本目录才需改 `VITE_DATASET_PATH` 并重新部署。
 - 前端托管在 Vercel，输出目录 `build/client`，SPA 回退文件是 `__spa-fallback.html`。
-- `media-originals/`（392 MB 母带）不要上传到公开桶。
+- `media-originals/`（495 MB 母带）不要上传到公开桶。
 
 ## 4. 维护窗口
 
 | 时间 | 事项 |
 | --- | --- |
 | 2026-11 完成 | 数据抓取、清洗、媒体下载与优化、R2 发布（已完成） |
+| 2026-12 完成 | 补抓最新数据（dump `2026-12-04-11-52`），重建 v2 数据集与发布清单 |
 | 2026-12 ~ 2027 | 前端重构、上线、验收 |
 | 2027 之后 | 只做依赖安全更新；数据不再变更 |
 
@@ -52,9 +53,9 @@ R2 上传、CORS、缓存规则、Vercel 环境变量与排障写在仓库的 [`
 
 | 风险 | 影响 | 缓解 |
 | --- | --- | --- |
-| 原始媒体丢失 | 内容不完整 | `media-originals` 至少两处备份（已在本地 392 MB） |
+| 原始媒体丢失 | 内容不完整 | `media-originals` 至少两处备份（已在本地 495 MB） |
 | R2 账号/域名失效 | 站点不可用 | 数据集可由 dump 重建；保存 `upload-manifest.json` 与 sha256 |
-| 数据版本被覆盖 | 客户端缓存错乱 | `v1/` 只增不改；变更走 `v2/` |
+| 数据版本被覆盖 | 客户端缓存错乱 | `v2/` 只增不改；结构变化发 `v3/` |
 | 视频体积过大 | 移动流量 | 默认不预缓存视频；可按需生成 540p |
 | 版权/下架要求 | 合规风险 | `/about` 留联系方式；可快速下线相应媒体 |
 | 依赖腐化 | 构建失败 | 锁定版本；归档站不需要频繁升级 |
@@ -85,8 +86,8 @@ R2 上传、CORS、缓存规则、Vercel 环境变量与排障写在仓库的 [`
 ```bash
 # 数据
 cd scripts
+bun pipeline/build-dataset.ts          # 产出 media.json / 合并 variants
 bun pipeline/verify-dataset.ts
-bun pipeline/build-dataset.ts
 bun pipeline/prepare-publish.ts
 bun pipeline/publish-r2.ts --bucket replive-archive --dry-run
 
